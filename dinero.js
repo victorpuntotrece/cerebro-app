@@ -9,7 +9,9 @@ const vacio=()=>({deudas:[],sueldos:{},fijos:[],gastos:[],huchas:[],pagados:{},p
 const norm=()=>{M.huchas=M.huchas||[];M.pagados=M.pagados||{};M.presu=M.presu||{}};
 const eur=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-ES',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const cif=()=>!!A.S.cfg.dinCifrado;
+// Cifrado desactivado de momento (decisión de Víctor, 21/12): datos en claro en el repo privado para que Claude pueda rellenarlos.
+const cif=()=>false;
+const pendienteDescifrar=()=>!!A.S.cripto&&!A.S.din;
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -21,7 +23,7 @@ async function desbloquear(frase){
   const c=A.S.cripto;
   if(!c){sal=crypto.getRandomValues(new Uint8Array(16));clave=await derivar(frase,sal);M=vacio();await cifrar();A.save();return true}
   sal=unb64(c.salt);const k=await derivar(frase,sal);
-  try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(c.iv)},k,unb64(c.data));M=JSON.parse(dec.decode(pt));clave=k;return true}catch(x){return false}
+  try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(c.iv)},k,unb64(c.data));M=JSON.parse(dec.decode(pt));clave=k;if(!cif()){A.S.din=M;delete A.S.cripto;A.save()}return true}catch(x){return false}
 }
 // cuando llegan datos nuevos de GitHub, vuelve a descifrar con la clave que ya tenemos
 async function recargar(){if(cif()&&clave&&A.S.cripto){try{const c=A.S.cripto;const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(c.iv)},clave,unb64(c.data));M=JSON.parse(dec.decode(pt))}catch(x){}}}
@@ -37,7 +39,7 @@ const mover=(m,n)=>{const [y,mm]=m.split('-').map(Number);const d=new Date(y,mm-
 
 /* ---------- vistas ---------- */
 function vBloqueo(){
-  const nuevo=!A.S.cripto;
+  const nuevo=!A.S.cripto;if(!cif())return `<div class="card"><div class="k">🔓 Quitar el cifrado</div><p style="font-size:16px">Escribe tu frase una última vez. Lo descifro y a partir de ahora Dinero se guarda sin cifrar, en tu repo privado.</p><input type="password" id="dF" autocomplete="off" placeholder="Frase secreta" style="width:100%;border-radius:14px;background:var(--soft);margin-top:8px">${err?`<p class="hint" style="color:#ff3b30">${esc(err)}</p>`:''}<button class="save" data-din="abrir" style="margin-top:10px">Descifrar</button></div>`;
   return `<div class="card"><div class="k">🔒 Cifrado</div><p style="font-size:16px">${nuevo?'Elige una frase secreta. Con ella se cifra todo lo de Dinero en este iPhone antes de subirlo. <b>Si la pierdes, nadie puede recuperar estos datos</b>, ni yo. Apúntala en papel o en un gestor de contraseñas.':'Escribe tu frase para abrir Dinero. Se queda abierto hasta que cierres la app.'}</p>
   <input type="password" id="dF" autocomplete="off" placeholder="Frase secreta" style="width:100%;border-radius:14px;background:var(--soft);margin-top:8px">${nuevo?'<input type="password" id="dF2" autocomplete="off" placeholder="Repítela" style="width:100%;border-radius:14px;background:var(--soft);margin-top:8px">':''}
   ${err?`<p class="hint" style="color:#ff3b30">${esc(err)}</p>`:''}<button class="save" data-din="abrir" style="margin-top:10px">${nuevo?'Crear y abrir':'Abrir'}</button></div>`}
@@ -79,7 +81,7 @@ function vDeudas(){
   ${M.deudas.some(d=>d.saldada)?`<details><summary class="hint">Saldadas</summary><div class="list">${M.deudas.filter(d=>d.saldada).sort((a,b)=>(b.saldadaEn||'').localeCompare(a.saldadaEn||'')).slice(0,20).map(row).join('')}</div></details>`:''}`}
 async function pinta(el){
   el=el||$('pDinero');if(!el)return;
-  if(cif()&&!M){el.innerHTML=vBloqueo();return}
+  if((cif()&&!M)||(!cif()&&pendienteDescifrar())){el.innerHTML=vBloqueo();return}
   cargarPlano();await recargar();
   el.innerHTML=`<div class="seg" style="margin-bottom:10px">${[['mes','📅 Mes'],['huchas','🐷 Huchas'],['deudas','🤝 Deudas']].map(([k,l])=>`<button class="${vista===k?'on':''}" data-dinv="${k}">${l}</button>`).join('')}</div>`+(vista==='mes'?vMes():vista==='huchas'?vHuchas():vDeudas())+`<p class="hint" style="margin-top:14px">${cif()?'🔒 Cifrado con tu frase. Ni GitHub ni Claude pueden leerlo.':'Sin cifrar: protegido por tu cuenta de GitHub.'}</p>`;
 }
