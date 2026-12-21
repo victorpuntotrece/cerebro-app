@@ -287,6 +287,9 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
 .cm0{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
 .cm1{background:light-dark(#b9dcf9,#1f4f7a)}.cm2{background:light-dark(#5aa6ee,#2f7fd0)}.cm3{background:light-dark(#0a4fa8,#8cc2ff)}
 .cmleg{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut)}.cmleg span{display:flex;align-items:center;gap:5px}.cmleg i{width:12px;aspect-ratio:1;border-radius:3px}
+.li.hecha .tx{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(120,120,128,.5)}.li.hecha .tx small{text-decoration:none}
+.ck.done{position:relative}.ck.done::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.hechoHoy{margin-top:12px}.hechoHoy summary{list-style:none;cursor:pointer;font-size:15px;font-weight:600;color:#1e7b34;padding:6px 4px}.hechoHoy summary::-webkit-details-marker{display:none}.hechoHoy .list{margin-top:6px;opacity:.75}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -351,7 +354,7 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 19 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 20 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -481,12 +484,14 @@ function pintaHoy(){
   const plan=[...anc,...venc.filter(noA),...deHoy.filter(noA),...olv.filter(noA).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,2)];
   const tc=window.ENT&&ENT.toca();
   out.push(`<h2>Hoy <button class="hint" data-tab="T" style="min-height:30px">Todas (${pend.length}) ›</button></h2>`);
-  const filas=[],evH0=evDe(f),evEnt=evH0.find(e=>e.ent);
-  evH0.filter(e=>!e.ent||!tc||tc.hecho).forEach(e=>{const ok=evOk(f,e);filas.push(`<div class="li${ok?' hecha':''}">${e.ent?'<span class="ck done"></span>':`<button class="ck${ok?' done':''}" data-evok="${e.id}|${f}" aria-label="${ok?'Hecho':'Marcar hecho'}"></button>`}<div class="tx">${esc(e.t)}<small>🗓️ ${evH(e)}</small></div></div>`)});
-  habDe(f).forEach(h=>{const ok=habHecho(f,h.id);filas.push(`<div class="li${ok?' hecha':''}"><button class="ck${ok?' done':''}" data-hab="${h.id}" aria-label="${ok?'Hecho':'Pendiente'}"></button><div class="tx">${esc(h.t)}<small>Hábito${h.dias&&h.dias.length?' · '+h.dias.map(x=>'DLMXJVS'[x]).join(' '):' · cada día'}</small></div></div>`)});
+  const filas=[],hechoF=[],evH0=evDe(f),evEnt=evH0.find(e=>e.ent);
+  evH0.filter(e=>!e.ent||!tc||tc.hecho).forEach(e=>{const ok=evOk(f,e);(ok?hechoF:filas).push(`<div class="li${ok?' hecha':''}">${e.ent?'<span class="ck done"></span>':`<button class="ck${ok?' done':''}" data-evok="${e.id}|${f}" aria-label="${ok?'Hecho':'Marcar hecho'}"></button>`}<div class="tx">${esc(e.t)}<small>🗓️ ${evH(e)}</small></div></div>`)});
+  habDe(f).forEach(h=>{const ok=habHecho(f,h.id);(ok?hechoF:filas).push(`<div class="li${ok?' hecha':''}"><button class="ck${ok?' done':''}" data-hab="${h.id}" aria-label="${ok?'Hecho':'Pendiente'}"></button><div class="tx">${esc(h.t)}<small>Hábito${h.dias&&h.dias.length?' · '+h.dias.map(x=>'DLMXJVS'[x]).join(' '):' · cada día'}</small></div></div>`)});
   if(tc&&!tc.hecho&&tc.sem<tc.obj)filas.push(`<div class="li"><span class="ck" style="border:0;display:flex;align-items:center;justify-content:center">🧗</span><div class="tx">${esc(tc.nombre)}<small>${evEnt?evH(evEnt)+' · ':''}Entreno · ${tc.sem} de ${tc.obj} esta semana</small></div><button class="rep" data-tab="E">Ir</button></div>`);
   plan.slice(0,Math.max(6,anc.length)).forEach(e=>filas.push(tareaRow(e,'h')));
-  out.push(filas.length?`<div class="list">${filas.join('')}</div>`:'<p class="hint">Nada programado para hoy. 🙌</p>');
+  S.e.filter(e=>e.tipo==='Tarea'&&e.hecha&&e.hechaEn===f).forEach(e=>hechoF.push(`<div class="li hecha"><button class="ck done" data-undo="${e.id}" aria-label="Deshacer"></button><div class="tx">${esc(e.texto)}<small>Tarea</small></div></div>`));
+  out.push(filas.length?`<div class="list">${filas.join('')}</div>`:`<p class="hint">${hechoF.length?'Todo hecho por hoy. 👏':'Nada programado para hoy. 🙌'}</p>`);
+  if(hechoF.length)out.push(`<details class="hechoHoy"><summary>✓ Hecho hoy · ${hechoF.length}</summary><div class="list">${hechoF.join('')}</div></details>`);
   if(window.ENT&&ENT.enCurso())out.push(`<div class="card"><div class="k">Entreno a medias</div><div class="act"><button class="p" data-tab="E">Continuar</button></div></div>`);
   const ins=inspiracion(f);if(ins)out.push(ins);
   if(!S.e.length)out.push(`<p class="hint">Escribe arriba lo primero que tengas en la cabeza.</p>`);
