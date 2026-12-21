@@ -299,6 +299,16 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
 .semana{touch-action:pan-y}
 h2.manana{margin-top:22px}.manL{opacity:.8}
 .semana,.semana *,button,nav,.chip,.ck,.li small,h2{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.agenda{padding:10px 14px}
+.agR{display:grid;grid-template-columns:48px 4px 1fr;gap:10px;align-items:start;padding:7px 0}
+.agH b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.agH small{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.agR i{align-self:stretch;border-radius:2px;background:var(--blue);min-height:22px}
+.ag-ent i{background:#34c759}.ag-tarea i{background:#ff9500}.ag-hab i{background:rgba(120,120,128,.35)}
+.agT{font-size:16px;line-height:1.35}.agR.ok .agT{color:var(--mut);text-decoration:line-through}
+.agSin{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
+.agNow{position:relative;height:14px;margin:2px 0}.agNow::before{content:"";position:absolute;left:52px;right:0;top:7px;height:1.5px;background:#ff3b30}.agNow span{position:absolute;left:0;top:0;font-size:11px;font-weight:700;color:#ff3b30;font-variant-numeric:tabular-nums}
+input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-width:100%;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
+.ed .row>*{min-width:0}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -363,7 +373,7 @@ h2.manana{margin-top:22px}.manL{opacity:.8}
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 22 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 23 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -580,6 +590,21 @@ function pintaCal(){
   $('calM').innerHTML=[['act','Actividad'],['dia','Cómo fue']].map(([k,l])=>`<button class="${calM===k?'on':''}" data-calm="${k}">${l}</button>`).join('');$('calLeg').innerHTML='menos '+[1,2,3,4,5].map(n=>`<i style="${tono(n)}"></i>`).join('')+' más';
   pintaDia();
 }
+// Vista de agenda del día: todo lo que tiene hora, ordenado, y debajo lo que no tiene hora
+function agenda(f,prog){
+  const it=[],sin=[],ev=f<hoy()?evTodos(f).filter(e=>evOk(f,e)):evDe(f);
+  ev.forEach(e=>(e.ini?it:sin).push({h:e.ini||'',h2:e.fin||'',t:e.t,k:e.ent?'ent':'ev',ic:e.ent?'🧗':'🗓️',ok:evOk(f,e)}));
+  const ses=((S.ent||{}).sesiones||[]).filter(x=>x.fecha===f&&(x.estado==='completa'||x.estado==='parcial'));
+  ses.forEach(x=>{if(!ev.some(e=>e.ent))sin.push({t:x.diaNombre,k:'ent',ic:'🧗',ok:true})});
+  if(f>=hoy()&&window.ENT){const tc=ENT.toca(),w=parse(f).getDay();if(tc&&!ses.length&&(tc.wd===w)){const e=ev.find(x=>x.ent);const r=it.find(x=>x.k==='ent');if(r)r.t+=' · '+tc.nombre.split('·')[0].trim();else if(!e)sin.push({t:tc.nombre,k:'ent',ic:'🧗'})}}
+  prog.forEach(e=>(e.hora?it:sin).push({h:e.hora||'',t:e.texto,k:'tarea',ic:e.prio==='alta'?'★':'○',ok:e.hecha}));
+  if(f===hoy())habDe(f).forEach(h=>sin.push({t:h.t,k:'hab',ic:'↻',ok:habHecho(f,h.id)}));
+  if(!it.length&&!sin.length)return '<div class="sub">Agenda</div><p class="hint" style="margin:4px 4px 12px">Día libre.</p>';
+  it.sort((a,b)=>a.h.localeCompare(b.h));
+  const now=f===hoy()?nowHM():null;let pasada=false;
+  const fila=x=>{let l='';if(now&&!pasada&&x.h&&x.h>now){pasada=true;l=`<div class="agNow"><span>${now}</span></div>`}return l+`<div class="agR ag-${x.k}${x.ok?' ok':''}"><div class="agH">${x.h?`<b>${x.h}</b>${x.h2?`<small>${x.h2}</small>`:''}`:''}</div><i></i><div class="agT">${x.ic} ${esc(x.t)}</div></div>`};
+  return `<div class="sub">Agenda</div><div class="card agenda">${it.map(fila).join('')}${now&&!pasada&&it.length?`<div class="agNow"><span>${now}</span></div>`:''}${sin.length?`<div class="agSin">Sin hora</div>${sin.map(fila).join('')}`:''}</div>`;
+}
 function pintaDia(){
   $('nTotal').textContent=S.e.length+' registros';
   const q=$('buscar').value.trim();
@@ -595,10 +620,10 @@ function pintaDia(){
   $('stats').insertAdjacentHTML('beforeend',f<=hoy()?`<div class="pills" style="grid-column:1/-1"><button data-flow="am" data-fd="${f}">✏️ Mañana</button><button data-flow="mid" data-fd="${f}">✏️ Media mañana</button><button data-flow="pm" data-fd="${f}">✏️ Noche</button>${f===hoy()||diff(hoy(),f)<=7?'<button data-a="rev">📊 Semana</button>':''}</div>`:'');
   const prog=S.e.filter(e=>e.tipo==='Tarea'&&e.vence===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
   const es=S.e.filter(e=>enDia(e,f)&&!prog.includes(e)).sort((a,b)=>a.creado.localeCompare(b.creado));
-  $('lista').innerHTML=evLista(f)+(window.ENT?ENT.dia(f):'')+(prog.length?'<div class="sub">Programado</div>'+prog.map(e=>entRow(e)).join(''):'')+(es.length?'<div class="sub">Apuntado</div>'+es.map(e=>entRow(e)).join(''):'')||'';
+  $('lista').innerHTML=agenda(f,prog)+evLista(f)+(window.ENT?ENT.dia(f):'')+(prog.length?'<div class="sub">Programado</div>'+prog.map(e=>entRow(e)).join(''):'')+(es.length?'<div class="sub">Apuntado</div>'+es.map(e=>entRow(e)).join(''):'')||'';
 }
 function entRow(e,conFecha){
-  if(editId===e.id)return `<div class="ed"><textarea id="edT">${esc(e.texto)}</textarea><div class="chips">${TIPOS.map(x=>`<button class="chip${x===e.tipo?' on':''}" data-et="${x}">${EMO[x]} ${x}</button>`).join('')}</div><div class="row" style="margin-top:8px"><label class="hint" style="flex:1">Fecha del hecho<input type="date" id="edF" value="${e.fecha}" style="width:100%"></label></div>${e.tipo==='Tarea'?`<div class="row" style="margin-top:6px"><input type="date" id="edV" value="${e.vence||''}" aria-label="Vence"><input type="time" id="edH" value="${e.hora||''}" aria-label="Hora"></div>`:''}<div class="act"><button class="p" data-a="edOk">Guardar</button><button data-a="edNo">Cancelar</button><button class="danger" data-a="edDel">${confirmDel?'¿Seguro? Toca otra vez':'Borrar'}</button></div></div>`;
+  if(editId===e.id)return `<div class="ed"><textarea id="edT">${esc(e.texto)}</textarea><div class="chips">${TIPOS.map(x=>`<button class="chip${x===e.tipo?' on':''}" data-et="${x}">${EMO[x]} ${x}</button>`).join('')}</div><div class="row" style="margin-top:8px"><label class="hint" style="flex:1">${e.tipo==='Tarea'?'Apuntada el':'Fecha'}<input type="date" id="edF" value="${e.fecha}" style="width:100%"></label></div>${e.tipo==='Tarea'?`<div class="row" style="margin-top:6px"><label class="hint" style="flex:1.4">Para el día<input type="date" id="edV" value="${e.vence||''}"></label><label class="hint" style="flex:1">Hora<input type="time" id="edH" value="${e.hora||''}"></label></div>`:''}<div class="act"><button class="p" data-a="edOk">Guardar</button><button data-a="edNo">Cancelar</button><button class="danger" data-a="edDel">${confirmDel?'¿Seguro? Toca otra vez':'Borrar'}</button></div></div>`;
   const st=e.tipo==='Tarea'?(e.hecha?' · hecha ✓':' · pendiente')+(e.hora?' · '+e.hora:''):'';
   return `<div class="ent" data-edit="${e.id}"><div class="k">${EMO[e.tipo]||''} ${esc(e.tipo)}${st} · ${conFecha?esc(largo(e.fecha)):hm(e.creado)}</div><p>${esc(limpio(e.texto))}</p>${tagsH(e)}</div>`;
 }
