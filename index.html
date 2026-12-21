@@ -351,7 +351,7 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 17 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 18 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -742,7 +742,9 @@ function pintaDash(){
 }
 /* ---------- Eventos ---------- */
 const WD=['D','L','M','X','J','V','S'];
-const evDe=f=>{const w=parse(f).getDay();return (S.ev||[]).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f)).sort((a,b)=>(a.ini||'99').localeCompare(b.ini||'99'))};
+// Un evento de entreno que se repite, en un día ya pasado, solo cuenta si ese día hay una sesión hecha (si no, no lo diste por hecho)
+const entHecho=f=>((S.ent||{}).sesiones||[]).some(x=>x.fecha===f&&(x.estado==='completa'||x.estado==='parcial'));
+const evDe=f=>{const w=parse(f).getDay();return (S.ev||[]).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f)&&!(e.ent&&f<hoy()&&!entHecho(f))).sort((a,b)=>(a.ini||'99').localeCompare(b.ini||'99'))};
 const evH=e=>e.ini?(e.ini+(e.fin?'–'+e.fin:'')):'Todo el día';
 let evForm=null;
 function formEv(f){const x=evForm;return `<div class="card ed"><input type="text" id="evT" placeholder="Qué (ej. Escalada)" value="${esc(x.t||'')}" style="width:100%;border-radius:14px;background:var(--soft)">
