@@ -23,6 +23,7 @@ function mezcla(loc,rem){
   const porId=(a,b)=>{const m=new Map();(b||[]).forEach(x=>m.set(x.id,x));(a||[]).forEach(x=>m.set(x.id,x));return[...m.values()]};
   const out={...rem,...loc};
   out.e=porId(loc.e,rem.e);
+  if(loc.ev||rem.ev)out.ev=porId(loc.ev,rem.ev);
   out.d={...(rem.d||{})};for(const k in (loc.d||{}))out.d[k]={...(rem.d||{})[k],...loc.d[k]};
   for(const k of['visto','rev'])out[k]={...(rem[k]||{}),...(loc[k]||{})};
   if(loc.ent&&rem.ent){out.ent={...rem.ent,...loc.ent,sesiones:porId(loc.ent.sesiones,rem.ent.sesiones),medidas:[...new Map([...(rem.ent.medidas||[]),...(loc.ent.medidas||[])].map(m=>[JSON.stringify(m),m])).values()]}}
@@ -34,6 +35,8 @@ function mdDia(f){
   const S=A.S,d=S.d[f]||{},L=['# '+A.largo(f)+' · '+f,''];
   const r=[['Sueño',d.sueno],['Energía',d.energia],['Mañana',d.manana],['Tipo de día',d.tipo],['Ánimo',d.animo],['Agua',d.agua],['Mente',d.mente]].filter(x=>x[1]);
   if(r.length){L.push('## Rutina');r.forEach(([a,b])=>L.push('- '+a+': '+b));for(const k of['levantado','recordar','reflex','gracias','dormir','despertar'])if(d[k])L.push('- '+k+': '+d[k]);L.push('')}
+  const w=new Date(f+'T12:00').getDay(),evs=(S.ev||[]).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f));
+  if(evs.length){L.push('## Eventos');evs.forEach(e=>L.push('- '+(e.ini?e.ini+(e.fin?'–'+e.fin:'')+' ':'')+e.t+(e.ent?' (entreno)':'')));L.push('')}
   const es=S.e.filter(e=>e.fecha===f);
   if(es.length){L.push('## Apuntado');es.forEach(e=>L.push('- ['+e.tipo+'] '+(e.tipo==='Tarea'?(e.hecha?'(hecha) ':'(pendiente) '):'')+String(e.texto).replace(/\n/g,' ')+(e.vence?' · para '+e.vence+(e.hora?' '+e.hora:''):'')+(e.prio==='alta'?' · importante':'')+(e.creado?' · '+A.hm(e.creado):'')));L.push('')}
   const ts=S.e.filter(e=>e.tipo==='Tarea'&&e.vence===f&&e.fecha!==f);
@@ -51,7 +54,7 @@ async function bajar(){
     const txt=await gh('/contents/datos/estado.json?ref='+head,{raw:true,ok404:true});
     if(txt){const rem=JSON.parse(txt);aplica(C.dirty?mezcla(JSON.parse(JSON.stringify(A.S)),rem):rem)}
     const bz=await gh('/contents/buzon?ref='+head,{ok404:true});
-    if(Array.isArray(bz))for(const f of bz){if(!/\.json$/.test(f.name))continue;try{const j=JSON.parse(await gh('/contents/'+f.path+'?ref='+head,{raw:true}));for(const n of (j.entradas||[])){if(!n.texto)continue;const tags=[...new Set([...(n.tags||[]),...[...String(n.texto).matchAll(/#([\p{L}\p{N}_-]+)/gu)].map(m=>m[1].toLowerCase())])];A.S.e.push({id:n.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),tipo:n.tipo||'Nota',texto:n.texto,tags,creado:n.creado||new Date().toISOString(),fecha:n.fecha||A.hoy(),...(n.tipo==='Tarea'?{vence:n.vence||null,hora:n.hora||null,prio:n.prio||null,hecha:false}:{}),origen:'claude'})}if(j.cfg)Object.assign(A.S.cfg,j.cfg);if(j.ent&&(!A.S.ent||!(A.S.ent.sesiones||[]).length))A.S.ent=j.ent;if(j.dia)for(const f2 in j.dia)A.S.d[f2]={...(A.S.d[f2]||{}),...j.dia[f2]};borrar.push(f.path)}catch(x){console.warn('buzón',f.path,x)}}
+    if(Array.isArray(bz))for(const f of bz){if(!/\.json$/.test(f.name))continue;try{const j=JSON.parse(await gh('/contents/'+f.path+'?ref='+head,{raw:true}));for(const n of (j.entradas||[])){if(!n.texto)continue;const tags=[...new Set([...(n.tags||[]),...[...String(n.texto).matchAll(/#([\p{L}\p{N}_-]+)/gu)].map(m=>m[1].toLowerCase())])];A.S.e.push({id:n.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),tipo:n.tipo||'Nota',texto:n.texto,tags,creado:n.creado||new Date().toISOString(),fecha:n.fecha||A.hoy(),...(n.tipo==='Tarea'?{vence:n.vence||null,hora:n.hora||null,prio:n.prio||null,hecha:false}:{}),origen:'claude'})}if(j.eventos){A.S.ev=A.S.ev||[];j.eventos.forEach(x=>{if(x.t&&!A.S.ev.some(y=>y.id===x.id))A.S.ev.push({id:x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),...x})})}if(j.cfg)Object.assign(A.S.cfg,j.cfg);if(j.ent&&(!A.S.ent||!(A.S.ent.sesiones||[]).length))A.S.ent=j.ent;if(j.dia)for(const f2 in j.dia)A.S.d[f2]={...(A.S.d[f2]||{}),...j.dia[f2]};borrar.push(f.path)}catch(x){console.warn('buzón',f.path,x)}}
     if(borrar.length){A.save(true);C.dirty=true;A.flash('📬 '+borrar.length+' cosa(s) de Claude')}
     C.sha=head;if(!C.dirty)C.ult=new Date().toISOString();guardaC();A.refresh();
   }
