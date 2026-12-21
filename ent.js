@@ -15,7 +15,10 @@ function E(){const S=A.S;if(!S.ent){const r=rutinaInicial();S.ent={rutinas:[r],a
 const rut=()=>{const e=E();return e.rutinas.find(r=>r.id===e.activa)||e.rutinas[0]};
 const fijos=()=>rut().dias.filter(d=>!d.opcional);
 const ultimaFija=()=>{const f=fijos();return E().sesiones.filter(s=>(s.estado==='completa'||s.estado==='parcial')&&f.some(d=>d.id===s.diaId)).sort((a,b)=>b.inicio.localeCompare(a.inicio))[0]};
-const siguiente=(n=0)=>{const f=fijos(),u=ultimaFija(),base=u?f.findIndex(d=>d.id===u.diaId)+1:0;return f[(base+n)%f.length]};
+// Si un día de la rutina tiene día de la semana fijo (wd: 0=domingo…6=sábado) y hoy es ese día y aún no lo has hecho esta semana, toca ese.
+const siguiente=(n=0)=>{const f=fijos(),u=ultimaFija(),base=u?f.findIndex(d=>d.id===u.diaId)+1:0;
+  if(!n){const w=A.parse(A.hoy()).getDay(),ini=lunes(A.hoy()),d=f.find(x=>x.wd===w&&!E().sesiones.some(s=>s.diaId===x.id&&s.fecha>=ini&&(s.estado==='completa'||s.estado==='parcial')));if(d)return d}
+  return f[(base+n)%f.length]};
 const hechas=()=>E().sesiones.filter(s=>s.estado==='completa'||s.estado==='parcial');
 const enCurso=()=>E().sesiones.find(s=>s.estado==='en curso');
 const durPlan=bl=>bl.filter(b=>b.activo!==false).reduce((a,b)=>a+(+b.min||0),0);
