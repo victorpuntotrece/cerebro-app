@@ -422,7 +422,7 @@ function accionFuera(a,btn){
 }
 
 /* ---------- Integración con calendario y revisión ---------- */
-window.ENT={
+window.ENT={toca:()=>{try{const f=fijos();if(!f.length)return null;const hoyS=E().sesiones.some(x=>x.fecha===A.hoy()&&x.estado!=='aplazada');const sem=hechas().filter(x=>x.fecha>=lunes(A.hoy())&&!x.opcional).length;return{nombre:siguiente().nombre,hecho:hoyS,sem,obj:f.length}}catch(x){return null}},
   pinta,
   enCurso:()=>!!(A.S.ent&&enCurso()),
   dots:f=>A.S.ent?A.S.ent.sesiones.filter(s=>s.fecha===f&&s.estado!=='en curso').map(s=>dotCls(s.estado)):[],
@@ -439,3 +439,4 @@ window.ENT={
 };
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-entses]');if(t){window.A.irEnt(t.dataset.entses)}});
 }
+setTimeout(()=>{try{A.refresh()}catch(x){}},0);/*fin*/
