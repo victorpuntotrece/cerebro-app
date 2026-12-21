@@ -298,6 +298,7 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
 .semana button.scrub{transform:scale(1.08);transition:transform .12s}
 .semana{touch-action:pan-y}
 h2.manana{margin-top:22px}.manL{opacity:.8}
+.semana,.semana *,button,nav,.chip,.ck,.li small,h2{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -362,7 +363,7 @@ h2.manana{margin-top:22px}.manL{opacity:.8}
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 21 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 22 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -911,6 +912,7 @@ $('borrar').addEventListener('click',()=>{if(!bConf){bConf=true;$('borrar').text
   document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],b=btnAt(t.clientX,t.clientY);clearTimeout(t0);if(b){moved=true;show(b)}},{passive:true});
   document.addEventListener('touchend',()=>{clearTimeout(t0);if(on){setTimeout(hide,moved?900:0)}on=false},{passive:true});
   document.addEventListener('click',e=>{if(moved&&e.target.closest&&e.target.closest('.semana button')){e.stopPropagation();e.preventDefault();moved=false}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.semana'))e.preventDefault()});
   document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.semana button');if(b&&matchMedia('(hover:hover)').matches)show(b)});
   document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('.semana')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.semana')))hide()});
 })();
