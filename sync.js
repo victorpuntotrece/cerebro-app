@@ -37,6 +37,7 @@ function mdDia(f){
   const r=[['Sueño',d.sueno],['Energía',d.energia],['Mañana',d.manana],['Tipo de día',d.tipo],['Ánimo',d.animo],['Agua',d.agua],['Mente',d.mente]].filter(x=>x[1]);
   if(r.length){L.push('## Rutina');r.forEach(([a,b])=>L.push('- '+a+': '+b));for(const k of['levantado','recordar','reflex','gracias','dormir','despertar'])if(d[k])L.push('- '+k+': '+d[k]);L.push('')}
   const w=new Date(f+'T12:00').getDay(),evs=(S.ev||[]).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f));
+  const cr=((S.calc||{}).rondas||[]).filter(r=>r.fecha===f);if(cr.length){L.push('## Cálculo mental');cr.forEach(r=>L.push('- '+r.nivel+': '+r.ok+'/'+r.n+' bien, '+(r.ms/1000).toFixed(1)+' s por cuenta'));L.push('')}
   if(hb.length){L.push('## Hábitos');hb.forEach(t=>L.push('- (hecho) '+t));L.push('')}
   if(evs.length){L.push('## Eventos');evs.forEach(e=>L.push('- '+(e.ini?e.ini+(e.fin?'–'+e.fin:'')+' ':'')+e.t+(e.ent?' (entreno)':'')));L.push('')}
   const es=S.e.filter(e=>e.fecha===f);

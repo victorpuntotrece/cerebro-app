@@ -275,6 +275,11 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
 
 input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:var(--ink)}
 .dinBar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin-top:12px;gap:2px}.dinBar i{display:block;height:100%}
+#pSeg{overflow-x:auto;scrollbar-width:none}#pSeg button{flex:0 0 auto}
+.calcBar{height:4px;border-radius:2px;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));margin-top:8px;overflow:hidden}.calcBar i{display:block;height:100%;background:var(--blue);transition:width .2s}
+.calcPad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.calcPad button{font:inherit;font-size:30px;font-weight:500;height:64px;border-radius:18px;border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));background:var(--glass,rgba(255,255,255,.7));color:var(--ink);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.calcPad button:active{transform:scale(.96);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.15))}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -320,9 +325,10 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
 <section id="vYo" hidden>
   <div class="top"><span>Cómo vas y lo que te define</span><button class="hint" data-tab="P" style="min-height:30px">Perfil y ajustes ›</button></div>
   <h1>Panel</h1>
-  <div class="seg" id="pSeg"><button data-pv="datos">📊 Datos</button><button data-pv="listas">📋 Listas</button><button data-pv="dinero">💶 Dinero</button></div>
+  <div class="seg" id="pSeg"><button data-pv="datos">📊 Datos</button><button data-pv="listas">📋 Listas</button><button data-pv="dinero">💶 Dinero</button><button data-pv="calc">🧠 Cálculo</button></div>
   <div id="pDatos" style="margin-top:12px"></div>
   <div id="pDinero" hidden style="margin-top:12px"></div>
+  <div id="pCalc" hidden style="margin-top:12px"></div>
   <div id="pListas" hidden style="margin-top:12px"><div class="seg" id="seg"></div><div id="yoLista" style="margin-top:12px"></div></div>
 </section>
 <section id="vPer" hidden>
@@ -338,7 +344,7 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 12 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 13 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -566,7 +572,7 @@ function entRow(e,conFecha){
 function pintaYo(){
   $('perT').textContent=S.cfg.nombre||'Perfil';
   $('habL').innerHTML=(S.hab||[]).map(h=>`<div class="li"><div class="tx">${esc(h.t)}<small>${h.dias&&h.dias.length?h.dias.map(x=>['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][x]).join(', '):'Cada día'}</small></div><button class="rep" data-habx="${h.id}" aria-label="Quitar">✕</button></div>`).join('')+`<div class="add"><input type="text" id="habT" placeholder="Nuevo hábito (batido, estirar…)"><button data-habn="1">+</button></div><div class="chips" style="padding:0 14px 10px"><span class="hint" style="align-self:center">Solo:</span>${[1,2,3,4,5,6,0].map(x=>`<button class="chip" data-habd="${x}">${'DLMXJVS'[x]}</button>`).join('')}</div><p class="hint" style="padding:0 14px 10px">Sin días marcados = cada día.</p>`;if(document.activeElement!==$('nombre'))$('nombre').value=S.cfg.nombre||'';
-  [...$('pSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.pv===pv));$('pDatos').hidden=pv!=='datos';$('pListas').hidden=pv!=='listas';$('pDinero').hidden=pv!=='dinero';if(pv==='dinero'&&window.DIN)DIN.pinta();
+  [...$('pSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.pv===pv));$('pDatos').hidden=pv!=='datos';$('pListas').hidden=pv!=='listas';$('pDinero').hidden=pv!=='dinero';$('pCalc').hidden=pv!=='calc';if(pv==='calc'&&window.CALC)CALC.pinta();if(pv==='dinero'&&window.DIN)DIN.pinta();
   if(pv==='datos')pintaDash();
   $('seg').innerHTML=LISTAS.map(([n,em])=>`<button class="${n===lista?'on':''}" data-lista="${n}">${em} ${n} <span class="hint">${S.e.filter(e=>e.tipo===n&&!e.hecha).length}</span></button>`).join('');
   const [n,em,desc]=LISTAS.find(l=>l[0]===lista);
@@ -887,6 +893,7 @@ setInterval(()=>{if(!$('vHoy').hidden&&document.activeElement!==$('caja'))pintaH
 </script>
 <script src="ent.js"></script>
 <script src="dinero.js"></script>
+<script src="calc.js"></script>
 <script src="sync.js"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})});let rl=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=true;if(document.activeElement&&document.activeElement.id==='caja'&&document.activeElement.value)return;location.reload()})}</script>
 </body></html>
