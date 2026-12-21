@@ -317,7 +317,7 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 7 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 8 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -440,12 +440,13 @@ function pintaHoy(){
   // plan de hoy: vencidas + hoy (por hora) + olvidadas, y el entreno
   const pend=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha);
   const venc=pend.filter(e=>e.vence&&e.vence<f),deHoy=pend.filter(e=>e.vence===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99')),olv=pend.filter(e=>!e.vence&&diff(f,e.fecha)>=5);
-  const plan=[...venc.sort((a,b)=>PRI[a.prio]-PRI[b.prio]),...deHoy,...olv.sort((a,b)=>PRI[a.prio]-PRI[b.prio]||a.fecha.localeCompare(b.fecha)).slice(0,2)];
+  const anc=pend.filter(e=>e.prio==='alta').sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9')||(a.hora||'99').localeCompare(b.hora||'99')),noA=x=>x.prio!=='alta';
+  const plan=[...anc,...venc.filter(noA),...deHoy.filter(noA),...olv.filter(noA).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,2)];
   const tc=window.ENT&&ENT.toca();
   out.push(`<h2>Hoy <button class="hint" data-tab="T" style="min-height:30px">Todas (${pend.length}) ›</button></h2>`);
   const filas=[];
   if(tc&&!tc.hecho&&tc.sem<tc.obj)filas.push(`<div class="li"><span class="ck" style="border:0;display:flex;align-items:center;justify-content:center">🧗</span><div class="tx">${esc(tc.nombre)}<small>Entreno · ${tc.sem} de ${tc.obj} esta semana</small></div><button class="rep" data-tab="E">Ir</button></div>`);
-  plan.slice(0,6).forEach(e=>filas.push(tareaRow(e,'h')));
+  plan.slice(0,Math.max(6,anc.length)).forEach(e=>filas.push(tareaRow(e,'h')));
   out.push(filas.length?`<div class="list">${filas.join('')}</div>`:'<p class="hint">Nada programado para hoy. 🙌</p>');
   if(window.ENT&&ENT.enCurso())out.push(`<div class="card"><div class="k">Entreno a medias</div><div class="act"><button class="p" data-tab="E">Continuar</button></div></div>`);
   const ins=inspiracion(f);if(ins)out.push(ins);
@@ -465,14 +466,17 @@ function inspiracion(f){
 
 /* ---------- Tareas ---------- */
 const PRI={alta:0,null:1,undefined:1,baja:2};
+let fEdit=null;
+const finde=()=>addD(hoy(),(6-new Date().getDay()+7)%7||7);
+const pickF=e=>fEdit!==e.id?'':`<div class="chips" style="margin:4px 0 2px;padding:0 14px 10px">${[["Hoy",hoy()],['Mañana',addD(hoy(),1)],['Finde',finde()]].map(([l,x])=>`<button class="chip" data-setf="${e.id}|${x}">${l}</button>`).join('')}<input type="date" data-setfd="${e.id}" aria-label="Otro día" style="max-width:150px;padding:6px 10px">${e.vence?`<button class="chip" data-setf="${e.id}|">Sin fecha</button>`:''}</div>`;
 function tareaRow(e,corto){
   const f=hoy(),now=nowHM();let k=[];
   if(e.vence&&e.vence<f)k.push('<b>Vencida '+hace(e.vence)+'</b>');
   else{if(e.vence&&e.vence!==f)k.push(e.vence===addD(f,1)?'Mañana':largo(e.vence));if(e.vence===f&&!corto)k.push('Hoy');if(e.hora)k.push(e.vence===f&&e.hora<now?'<b>'+e.hora+' (ya pasó)</b>':e.hora)}
   if(!e.vence&&diff(f,e.fecha)>=5)k.push('<b>Olvidada · apuntada '+hace(e.fecha)+'</b>');
   if(e.pospuesta)k.push('pospuesta '+e.pospuesta+'×');
-  if(corto==='h')return `<div class="li"><button class="ck" data-done="${e.id}" aria-label="Hecha"></button><div class="tx">${e.prio==='alta'?'⭐ ':''}${esc(limpio(e.texto))}${(k=k.filter(x=>x!==e.hora)).length?`<small>${k.join(' · ').replace(/<\/?b>/g,'')}</small>`:''}</div>${e.hora&&e.vence===f?`<span class="hint">${e.hora}</span>`:''}</div>`;
-  return `<div class="card task"><button class="ck" data-done="${e.id}" aria-label="Hecha"></button><div class="bd">${k.length?`<div class="k">${k.join(' · ')}</div>`:''}<p>${esc(limpio(e.texto))}</p>${tagsH(e)}<div class="act"><button data-pos="${e.id}">⏭️ Mañana</button></div></div><button class="pr ${e.prio||''}" data-pr="${e.id}" aria-label="Importancia">${e.prio==='alta'?'⭐':e.prio==='baja'?'Baja':'—'}</button></div>`;
+  if(corto==='h')return `<div class="li"><button class="ck" data-done="${e.id}" aria-label="Hecha"></button><div class="tx">${e.prio==='alta'?'📌 ':''}${esc(limpio(e.texto))}${(k=k.filter(x=>x!==e.hora)).length?`<small>${k.join(' · ').replace(/<\/?b>/g,'')}</small>`:''}</div>${e.hora&&e.vence===f?`<span class="hint">${e.hora}</span>`:''}${!e.vence?`<button class="rep" data-fe="${e.id}" aria-label="Poner fecha">📅</button>`:''}</div>${pickF(e)}`;
+  return `<div class="card task"><button class="ck" data-done="${e.id}" aria-label="Hecha"></button><div class="bd">${k.length?`<div class="k">${k.join(' · ')}</div>`:''}<p>${esc(limpio(e.texto))}</p>${tagsH(e)}<div class="act">${e.vence?`<button data-pos="${e.id}">⏭️ Mañana</button>`:''}<button data-fe="${e.id}">📅 ${e.vence?'Cambiar fecha':'Poner fecha'}</button></div>${pickF(e)}</div><button class="pr ${e.prio||''}" data-pr="${e.id}" aria-label="Importancia">${e.prio==='alta'?'⭐':e.prio==='baja'?'Baja':'—'}</button></div>`;
 }
 let nImp=false;
 function pintaNT(){const on=$('nT').value.trim().length>0;$('nTx').hidden=!on;if(!on)return;const v=$('nTf').value;
@@ -718,6 +722,8 @@ document.addEventListener('click',ev=>{
   if(d.fa==='revNo'){$('rev').hidden=true;return}
   if(d.pv){pv=d.pv;pintaYo();return}
   if(d.dn){dN=+d.dn;pintaDash();return}
+  if(d.fe){fEdit=fEdit===d.fe?null:d.fe;refresh();return}
+  if(d.setf){const [id,x]=d.setf.split('|');const e=byId(id);e.vence=x||null;if(!x)e.hora=null;fEdit=null;save();refresh();flash(x?'📅 '+hace(x).replace(/^./,c=>c.toUpperCase()):'Sin fecha');return}
   if(d.done){const e=byId(d.done);e.hecha=true;e.hechaEn=hoy();save();refresh();flash('🎉 Hecha');return}
   if(d.undo){const e=byId(d.undo);e.hecha=false;delete e.hechaEn;save();refresh();return}
   if(d.pr){const e=byId(d.pr);e.prio=e.prio==null?'alta':e.prio==='alta'?'baja':null;save();refresh();return}
@@ -780,6 +786,7 @@ $('mic').addEventListener('click',()=>{
 $('caja').addEventListener('focus',()=>{if(forzar())$('caja').blur()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(forzar,300)});
 setTimeout(forzar,500);
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.setfd&&t.value){const e=byId(t.dataset.setfd);e.vence=t.value;fEdit=null;save();refresh();flash('📅 '+largo(t.value))}});
 $('nombre').addEventListener('change',()=>{S.cfg.nombre=$('nombre').value.trim()||undefined;save();pintaYo();pintaHoy()});
 if(mem)$('saveTxt').textContent='⚠️ este navegador no guarda';
 pintaHoy();
