@@ -244,6 +244,8 @@ nav button{opacity:.55}nav button.on{background:light-dark(rgba(0,0,0,.05),rgba(
 .cajaW .mic{position:absolute;right:8px;bottom:8px;width:52px;height:52px;background:transparent!important;box-shadow:none;border:0;backdrop-filter:none}
 .cajaW .mic.on{background:var(--blue)!important}.cajaW .mic.on svg{stroke:#fff}
 body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
+
+.lvq{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}.lvq button{min-height:72px;border-radius:20px;background:var(--glass);border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));font-size:26px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}.lvq button span{font-size:13px;color:var(--blue);font-weight:700;min-height:16px}.lvq button:active{transform:scale(.95)}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -299,7 +301,7 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 4 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 5 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -413,7 +415,7 @@ function pintaHoy(){
   $('saludo').textContent=h<6?'A dormir, socio':h<13?'Buenos días, socio':h<20?'Buenas tardes, socio':'Buenas noches, socio';
   const rut=pendiente()[0];
   if(rut&&!(S.cfg.ob&&S.cfg.ob.on&&rut.k!=='rev')){
-    const btn=rut.k==='pm'?`<button class="p" data-flow="pm">Completo · 2 min</button><button data-flow="pmBreve">Breve · 3 toques</button>`:rut.k==='rev'?`<button class="p" data-a="rev">Hacer la revisión</button>`:`<button class="p" data-flow="${rut.k}">Empezar</button>`;
+    const btn=rut.k==='rev'?`<button class="p" data-a="rev">Hacer la revisión</button>`:`<button class="p" data-flow="${rut.k}">Empezar</button>`;
     out.push(`<div class="card hero"><div class="big-e">${rut.e}</div><div class="k">Ahora toca</div><p>${esc(rut.t)}</p><div class="act">${btn}</div></div>`);
   }
   const pend=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha);
@@ -539,37 +541,16 @@ let F=null;
 const FLOWS={
   am:()=>[
     {k:'sueno',q:'😴 ¿Qué tal has dormido?',ops:SUENO},
-    {k:'energia',q:'⚡ ¿Y la energía?',ops:ENERGIA},
-    {k:'levantado',q:'⏰ ¿A qué hora te has levantado?',type:'time',def:nowHM()},
-    {q:'📋 Tu día',info:()=>{const t=tareasDe(F.f);return (t.length?t.map(lineaT).join(''):'<p class="hint">Nada programado para hoy.</p>')+'<p class="fq" style="font-size:22px">☕ Tómate el café sin prisa. El día no se gana saliendo corriendo.</p>'},end:'amHecho'}],
+    {k:'energia',q:'⚡ ¿Y la energía?',ops:ENERGIA,end:'amHecho'}],
   mid:()=>[
-    {k:'manana',q:'☕ ¿Cómo ha sido la mañana?',ops:MANANA},
-    {k:'agua',q:'💧 ¿Has bebido agua?',ops:['Sí, bastante','Poco','Nada']},
-    {k:'mente',q:'🧭 ¿Dónde está tu mente ahora?',ops:['Aquí, en lo que hago','En otra parte','En el móvil']},
-    {q:'🎯 De una en una.',info:()=>'<p style="font-size:18px">Respira. Elige lo siguiente y haz solo eso.</p>',end:'midHecho'}],
-  pm:()=>{const pq=PREGS[[...F.f].reduce((a,c)=>a+c.charCodeAt(0),0)%PREGS.length];return [
-    {k:'tipo',q:'🗓️ ¿Qué tipo de día ha sido?',ops:TDIA},
+    {k:'manana',q:'☕ ¿Cómo va la mañana?',ops:MANANA},
+    {k:'mente',q:'🧭 ¿Dónde tienes la cabeza?',ops:['Aquí, en lo que hago','En otra parte','En el móvil'],end:'midHecho'}],
+  pm:()=>[
+    {k:'tipo',q:'🗓️ ¿Qué tal el día?',ops:TDIA},
     {k:'animo',q:'💭 ¿Cómo estás ahora?',ops:ANIMO},
-    {q:'📒 Lo que llevas hoy',info:resumenDia},
-    {k:'recordar',q:'📸 ¿Qué merece recordarse de hoy?',type:'text'},
-    {k:'reflex',q:pq,type:'text'},
-    {k:'gracias',q:'🙏 ¿Algo que agradecer?',type:'text'},
-    {q:'🌅 Mañana',info:()=>{const t=tareasDe(addD(F.f,1));return (t.length?t.map(lineaT).join(''):'<p class="hint">Nada programado para mañana.</p>')+'<p class="hint" style="margin-top:12px">👕 Ropa preparada · 🔑 llaves a mano · 🥪 comida lista · 🏍️ cómo vas a ir.</p>'}},
-    {k:'dormir',q:'🛏️ ¿A qué hora te vas a dormir?',type:'time',def:'23:30'},
-    {k:'despertar',q:'⏰ ¿A qué hora suena el despertador?',type:'time',def:'07:00'},
-    {q:'🌙 Por hoy ya está bien.',info:()=>'<p style="font-size:18px">No tienes que resolver tu vida entera esta noche. Deja el móvil y descansa.</p>',end:'pmHecho'}]},
-  pmBreve:()=>[
-    {k:'tipo',q:'🗓️ ¿Qué tipo de día ha sido?',ops:TDIA},
-    {k:'animo',q:'💭 ¿Cómo estás ahora?',ops:ANIMO},
-    {k:'dormir',q:'🛏️ ¿A qué hora te vas a dormir?',type:'time',def:'23:30'},
-    {q:'🌙 Por hoy ya está bien.',info:()=>'<p style="font-size:18px">Deja el móvil y descansa.</p>',end:'pmHecho'}]
+    {k:'recordar',q:'📸 Algo de hoy que quieras recordar',type:'text',end:'pmHecho'}],
+  pmBreve:()=>FLOWS.pm()
 };
-function resumenDia(){
-  const es=S.e.filter(e=>e.fecha===F.f),hechas=S.e.filter(e=>e.hechaEn===F.f),D=dia(F.f);
-  const l=[];if(D.sueno)l.push('Dormiste: '+D.sueno);if(D.manana)l.push('Mañana: '+D.manana);
-  l.push(es.length+' cosas apuntadas',hechas.length+' tareas hechas');
-  return '<p class="hint">'+l.map(esc).join(' · ')+'</p>'+es.filter(e=>e.tipo!=='Tarea').slice(-5).map(e=>`<div class="card"><div class="k">${EMO[e.tipo]||''} ${esc(e.tipo)}</div><p>${esc(limpio(e.texto))}</p></div>`).join('');
-}
 function abrirFlow(n,i,fd){$('ban').classList.remove('on');F={n,f:fd||((n==='am'||n==='mid')?hoy():diaRut()),i};F.steps=FLOWS[n]();F.i=i;$('flow').hidden=false;pintaFlow()}
 function cerrarFlow(){$('flow').hidden=true;$('fClose').hidden=false;F=null;refresh()}
 const VAPID='BEeIYuZKu0Kczm3flb336_S93iKFwF-AcWhnHDlAyfWDi-gxAG9U1zkAz4aghlTpLue36gpY0vMT53cRww5mLG0';

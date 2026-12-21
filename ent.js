@@ -14,7 +14,8 @@ const OBJ0=[];
 function E(){const S=A.S;if(!S.ent){const r=rutinaInicial();S.ent={rutinas:[r],activa:r.id,seq:0,sesiones:[],objetivos:OBJ0.map(([nombre,cat,met,uni,obj],i)=>({id:bid(),nombre,cat,met:met||null,uni:uni||'',ini:null,obj:obj??null,act:null,inicio:A.hoy(),fecha:null,prio:i<5?'alta':'normal',estado:'activo',notas:'',hitos:''})),medidas:[],rech:{},cfg:{beep:true}};A.save()}return S.ent}
 const rut=()=>{const e=E();return e.rutinas.find(r=>r.id===e.activa)||e.rutinas[0]};
 const fijos=()=>rut().dias.filter(d=>!d.opcional);
-const siguiente=(n=0)=>{const f=fijos();return f[(E().seq+n)%f.length]};
+const ultimaFija=()=>{const f=fijos();return E().sesiones.filter(s=>(s.estado==='completa'||s.estado==='parcial')&&f.some(d=>d.id===s.diaId)).sort((a,b)=>b.inicio.localeCompare(a.inicio))[0]};
+const siguiente=(n=0)=>{const f=fijos(),u=ultimaFija(),base=u?f.findIndex(d=>d.id===u.diaId)+1:0;return f[(base+n)%f.length]};
 const hechas=()=>E().sesiones.filter(s=>s.estado==='completa'||s.estado==='parcial');
 const enCurso=()=>E().sesiones.find(s=>s.estado==='en curso');
 const durPlan=bl=>bl.filter(b=>b.activo!==false).reduce((a,b)=>a+(+b.min||0),0);
@@ -80,19 +81,18 @@ function vHoy(){
   const d=siguiente(),ad=adaptar(d.bloques,durSel),sug=sugerencias(d);
   const ini=lunes(f),sem=hechas().filter(s=>s.fecha>=ini&&!s.opcional).length,obj=fijos().length;
   let h='';
-  if(hoyS.length)h+=`<div class="card"><div class="k">Hoy</div><p>${hoyS.map(s=>esc(estadoTxt(s.estado))+(s.diaNombre?' · '+esc(s.diaNombre):'')).join('<br>')}</p></div>`;
-  h+=`<div class="card hero"><div class="k">Toca hoy · sesión ${(e.seq%obj)+1} de ${obj}</div><p>${esc(d.nombre)}</p><div class="k" style="margin-top:4px">${d.objetivos.map(esc).join(' · ')}</div>
-   <div class="seg" style="margin-top:12px">${[60,90,120].map(m=>`<button class="${durSel===m?'on':''}" data-dur="${m}">${m} min</button>`).join('')}<button class="${[60,90,120].includes(durSel)?'':'on'}" data-ea="durP">${[60,90,120].includes(durSel)?'Otra':durSel+' min'}</button></div>
-   <div class="act" style="margin-top:12px"><button class="p" data-ea="empezar" style="font-size:17px;padding:10px 22px">Empezar entrenamiento</button></div></div>`;
-  if(ad.omit.length||ad.red.length)h+=`<div class="card"><div class="k">Ajustado a ${durSel} min</div><p style="font-size:15px">${ad.omit.length?'Se omite: '+ad.omit.map(b=>esc(b.nombre)).join(', ')+'. ':''}${ad.red.map(b=>esc(b.nombre)+' '+b.minPlan+'→'+b.min+' min').join(' · ')}</p></div>`;
-  h+=`<div class="list">${ad.bl.map(b=>`<div class="li"><div class="tx">${esc(b.nombre)}<small>${TIPOS[b.tipo]}${b.obj?' · '+esc(b.obj):''}</small></div><span class="hint">${b.min}′</span></div>`).join('')}</div>`;
-  if(sug.length)h+=`<h2>Sugerencias</h2>`+sug.map(s=>`<div class="card"><p style="font-size:15px">${esc(s.txt)}</p>${s.info?'':`<div class="act"><button class="p" data-sug="${esc(s.k)}">Aplicar</button><button data-sugno="${esc(s.k)}">No</button></div>`}</div>`).join('');
-  h+=`<div class="act"><button data-ea="cambiar">Cambiar sesión</button><button data-ea="aplazar">Aplazar</button><button data-ea="libre">Sesión libre</button><button data-ea="descanso">Descanso</button></div>`;
-  if(detalle==='cambiar')h+=`<div class="list" style="margin-top:8px">${rut().dias.map(x=>`<div class="li"><div class="tx" data-elegir="${x.id}">${esc(x.nombre)}${x.opcional?'<small>No cuenta si no la haces</small>':''}</div></div>`).join('')}</div>`;
-  h+=`<h2>Esta semana <span class="hint">${sem} de ${obj}</span></h2><div class="bars"><div><span>Sesiones</span><i style="width:${Math.min(100,sem/obj*100)*.6}%"></i>${sem}/${obj}</div></div><p class="hint">Después: ${esc(siguiente(1).nombre)}</p>`;
-  const act=e.objetivos.filter(o=>o.estado==='activo').slice(0,3);
-  if(act.length)h+=`<h2>Objetivos activos <button class="hint" data-ev="obj" style="min-height:30px">Ver todos ›</button></h2>`+act.map(objRow).join('');
-  const pr=mejoras();if(pr.length)h+=`<h2>Últimas mejoras</h2><div class="list">${pr.slice(0,4).map(x=>`<div class="li"><div class="tx">${esc(x.t)}<small>${A.hace(x.f)}</small></div></div>`).join('')}</div>`;
+  if(hoyS.length)h+=`<div class="card"><div class="k">Hoy ya</div><p>${hoyS.map(s=>esc(estadoTxt(s.estado))+(s.diaNombre?' · '+esc(s.diaNombre):'')).join('<br>')}</p></div>`;
+  const ver=detalle==='ver';
+  h+=`<div class="card hero"><div class="k">Toca · ${sem} de ${obj} esta semana</div><p>${esc(d.nombre)}</p>
+   <div class="seg" style="margin-top:12px">${[60,90,120].map(m=>`<button class="${durSel===m?'on':''}" data-dur="${m}">${m}′</button>`).join('')}</div>
+   <button class="save" data-ea="empezar" style="margin-top:14px">Empezar</button>
+   <div class="act" style="margin-top:6px"><button data-ea="verBl">${ver?'Ocultar':'Ver'} ejercicios (${ad.bl.length})</button>${ad.omit.length||ad.red.length?`<span class="hint" style="align-self:center">ajustado a ${durSel}′</span>`:''}</div>
+   ${ver?`<div class="list" style="margin-top:8px">${ad.bl.map(b=>`<div class="li"><div class="tx">${esc(b.nombre)}${b.obj?`<small>${esc(b.obj)}</small>`:''}</div><span class="hint">${b.min}′</span></div>`).join('')}</div>${ad.omit.length?`<p class="hint">Se omite: ${ad.omit.map(b=>esc(b.nombre)).join(', ')}</p>`:''}`:''}</div>`;
+  const s1=sug.find(x=>!x.info)||sug[0];
+  if(s1)h+=`<div class="card"><p style="font-size:15px">${esc(s1.txt)}</p>${s1.info?'':`<div class="act"><button class="p" data-sug="${esc(s1.k)}">Vale</button><button data-sugno="${esc(s1.k)}">No</button></div>`}</div>`;
+  h+=`<div class="act"><button data-ea="cambiar">Otra sesión</button><button data-ea="libre">Libre</button><button data-ea="descanso">Descanso</button></div>`;
+  if(detalle==='cambiar')h+=`<div class="list" style="margin-top:8px">${rut().dias.map(x=>`<div class="li"><div class="tx" data-elegir="${x.id}">${esc(x.nombre)}${x.opcional?'<small>Opcional</small>':''}</div></div>`).join('')}</div>`;
+  const pr=mejoras();if(pr.length)h+=`<h2>Última mejora</h2><div class="list"><div class="li"><div class="tx">${esc(pr[0].t)}<small>${A.hace(pr[0].f)}</small></div></div></div>`;
   return h;
 }
 const estadoTxt=s=>({completa:'Completado',parcial:'Parcial',descanso:'Descanso',aplazada:'Aplazado','en curso':'En curso',libre:'Sesión libre'}[s]||s);
@@ -252,14 +252,17 @@ function render(){
   ${r&&r.nota?`<p class="hint">Nota: ${esc(r.nota)}</p>`:''}
   <div id="eNota" hidden><textarea id="eNotaT" placeholder="Nota del ejercicio (texto o dictado)">${esc((r&&r.nota)||'')}</textarea><div class="act"><button class="p" data-ea="notaOk">Guardar nota</button></div></div>
   <button class="save" data-ea="next" style="min-height:60px;font-size:19px">${nx?'Hecho · siguiente':'Hecho · terminar'}</button>
-  <div class="act" style="justify-content:space-between"><button data-ea="prev">‹ Anterior</button><button data-ea="skip">Saltar</button><button data-ea="nota">Nota</button><button data-ea="sust">Sustituir</button><button data-ea="pausa">${ses.pausa?'Reanudar':'Pausar'}</button><button class="danger" data-ea="fin">Finalizar</button></div>
+  <div class="act" style="justify-content:space-between"><button data-ea="prev">‹ Anterior</button><button data-ea="skip">Saltar</button><button data-ea="nota">Nota</button><button class="danger" data-ea="fin">Terminar</button></div>
+  <details><summary class="hint">Más</summary><div class="act"><button data-ea="sust">Sustituir ejercicio</button><button data-ea="pausa">${ses.pausa?'Reanudar':'Pausar'}</button></div></details>
   ${nx?`<p class="hint" style="margin-top:10px">Siguiente: ${esc(nx.nombre)} · ${nx.min} min</p>`:''}`;
   $('entIn').innerHTML=h;tic();
 }
 function stepper(id,v,lbl){return `<div class="row" style="justify-content:center;gap:14px"><button class="stp" data-stp="${id}:-1">−</button><div style="text-align:center;min-width:80px"><div class="hint">${lbl}</div><b style="font-size:40px" id="stp_${id}">${v??0}</b></div><button class="stp" data-stp="${id}:1">+</button></div>`}
 function entrada(p,r){
   switch(p.tipo){
-  case 'escalada':{const lv=r.lv||{};return `<div class="niv">${NIV.map(n=>{const v=lv[n]||{f:0,h:0,x:0};return `<div class="nv"><b>${n}</b><button data-lv="${n}:f">Flash<br><span>${v.f}</span></button><button data-lv="${n}:h">Hecho<br><span>${v.h}</span></button><button data-lv="${n}:x">Fallo<br><span>${v.x}</span></button></div>`}).join('')}</div><div class="act"><button data-ea="lvUndo">Deshacer último</button></div><p class="hint">Flash = completado al primer intento. Un toque por bloque.</p>`}
+  case 'escalada':{const lv=r.lv||{};const tot=n=>{const v=lv[n]||{f:0,h:0,x:0};return v.f+v.h};
+    return `<p class="hint" style="margin:6px 0">Toca el nivel de cada bloque que encadenes.</p><div class="lvq">${NIV.map(n=>`<button data-lv="${n}:h"><b>${n}</b><span>${tot(n)||''}</span></button>`).join('')}</div><div class="act"><button data-ea="lvUndo">Deshacer</button></div>
+    <details><summary class="hint">Detalle: flash y fallos</summary><div class="niv">${NIV.map(n=>{const v=lv[n]||{f:0,h:0,x:0};return `<div class="nv"><b>${n}</b><button data-lv="${n}:f">Flash<br><span>${v.f}</span></button><button data-lv="${n}:h">Hecho<br><span>${v.h}</span></button><button data-lv="${n}:x">Fallo<br><span>${v.x}</span></button></div>`}).join('')}</div><p class="hint">Flash = a la primera.</p></details>`}
   case 'dominadas':case 'gym':{
     const sets=r.sets||[],n=Math.max(r.nSeries||p.series||3,sets.length),lst=lastOf(p);
     const objS=p.tipo==='dominadas'?(p.objSets||(lst&&lst.sets?lst.sets.map(x=>+x.reps):null)):null;
@@ -270,26 +273,26 @@ function entrada(p,r){
     let h=`<p style="margin:6px 0"><b>${p.tipo==='dominadas'?(objS?'Objetivo hoy: '+objS.join(' / '):r.test?'Prueba de máximo: hasta el fallo técnico':'Sin referencia: haz la prueba de máximo'):`Objetivo: ${p.series} × ${p.repsMin===p.repsMax?p.repsMin:p.repsMin+'-'+p.repsMax}`}</b></p>
     <div class="chips">${[...Array(n)].map((_,i)=>`<span class="chip${i<cur?' on':''}">${i<cur?(p.tipo==='gym'?sets[i].peso+'kg×':'')+sets[i].reps:'Serie '+(i+1)}</span>`).join('')}</div>`;
     if(cur<n){h+=`<div style="margin:14px 0">${stepper('reps',r._reps,'Repeticiones')}${p.tipo==='gym'?stepper('peso',r._peso,'Peso (kg) · ±2,5'):''}</div>
-      <div class="chips" style="justify-content:center"><span class="hint" style="align-self:center">En reserva:</span>${[0,1,2,3,4].map(v=>`<button class="chip${r._rir===v?' on':''}" data-rir="${v}">${v}</button>`).join('')}</div>
       <button class="save" data-ea="serie" style="background:var(--ink);color:var(--bg)">Serie ${cur+1} hecha · descanso ${fmt(p.descanso||90)}</button>`}
     else h+=`<p class="hint" style="text-align:center">Series completadas.</p>`;
+    h+=`<details><summary class="hint">Más detalles</summary><div class="chips"><span class="hint" style="align-self:center">Reps en reserva (próx. serie):</span>${[0,1,2,3,4].map(v=>`<button class="chip${r._rir===v?' on':''}" data-rir="${v}">${v}</button>`).join('')}</div>`;
     h+=`<div class="act"><button data-ea="addSerie">Añadir serie</button>${cur?'<button data-ea="undoSerie">Deshacer serie</button>':''}${p.tipo==='dominadas'?`<button class="${r.test?'p':''}" data-ea="test">Prueba de máximo</button>`:''}</div>`;
     if(p.tipo==='dominadas')h+=`<div class="chips"><span class="hint" style="align-self:center">Técnica:</span>${['Buena','Regular','Mala'].map(v=>`<button class="chip${r.tecnica===v?' on':''}" data-tec="${v}">${v}</button>`).join('')}</div><div class="row" style="margin-top:8px"><label class="hint" style="flex:1">Lastre (+kg) o asistencia (−kg)<input type="number" inputmode="decimal" data-f="lastre" value="${esc(r.lastre??'')}" style="width:100%"></label><label class="hint" style="flex:1">Peso corporal (kg)<input type="number" inputmode="decimal" data-f="pc" value="${esc(r.pc??'')}" style="width:100%"></label></div>`;
-    return h}
+    h+='</details>';return h}
   case 'resist':{const tr=r.trabajo||p.trabajo,pa=p.pausa,ns=p.series;const st=r._st;
     return `<p style="margin:6px 0"><b>${ns} × ${fmt(tr)} escalando · ${fmt(pa)} descanso</b></p><div class="chips">${[...Array(ns)].map((_,i)=>`<span class="chip${i<(r.done||0)?' on':''}">Serie ${i+1}</span>`).join('')}</div>
     <div id="eInt" class="card hero" style="text-align:center;margin-top:12px">${st?'':'<p>Temporizador de intervalos</p><div class="k">Pita al cambiar de fase</div><div class="act" style="justify-content:center"><button class="p" data-ea="intGo">Empezar</button></div>'}</div>
     <div class="act"><button data-ea="intMas">+1 serie hecha</button><button data-ea="intMenos">−1</button>${st?'<button data-ea="intStop">Parar</button>':''}</div>
-    <div class="row" style="margin-top:8px"><label class="hint" style="flex:1">Nivel aprox.<input type="text" data-f="nivel" value="${esc(r.nivel??'')}" style="width:100%"></label></div>
-    <div class="chips"><span class="hint" style="align-self:center">Fatiga:</span>${[...Array(10)].map((_,i)=>`<button class="chip${+r.fatiga===i+1?' on':''}" data-fv="fatiga:${i+1}">${i+1}</button>`).join('')}</div>`}
-  case 'kilter':return `<p class="hint">Resumen de la sesión. El detalle de cada bloque ya lo guarda la app de Kilter.</p><div class="row">${num('bloques','Intentados',r)}${num('hechos','Completados',r)}</div><div class="row">${txt('grado','Grado máx.',r)}${num('incl','Inclinación (°)',r)}</div>${txt('ref','Bloque de referencia (opcional)',r)}`;
-  case 'bici':return `<div class="row">${num('min','Minutos',r,p.min)}${num('dist','Distancia km (opc.)',r)}${num('resis','Resistencia (opc.)',r)}</div><div class="chips"><span class="hint" style="align-self:center">Intensidad:</span>${[...Array(10)].map((_,i)=>`<button class="chip${+r.intens===i+1?' on':''}" data-fv="intens:${i+1}">${i+1}</button>`).join('')}</div>`;
-  case 'tobillo':return `<p class="hint">Tobillo derecho. Todo es opcional.</p>${escala('antes','Dolor antes (0-10)',r)}${escala('despues','Dolor después (0-10)',r)}${escala('rigidez','Rigidez (0-10)',r)}
+    <details><summary class="hint">Más detalles</summary><div class="row" style="margin-top:8px"><label class="hint" style="flex:1">Nivel aprox.<input type="text" data-f="nivel" value="${esc(r.nivel??'')}" style="width:100%"></label></div>
+    <div class="chips"><span class="hint" style="align-self:center">Fatiga:</span>${[...Array(10)].map((_,i)=>`<button class="chip${+r.fatiga===i+1?' on':''}" data-fv="fatiga:${i+1}">${i+1}</button>`).join('')}</div></details>`}
+  case 'kilter':return `<details><summary class="hint">Apuntar resumen (opcional)</summary><div class="row">${num('bloques','Intentados',r)}${num('hechos','Completados',r)}</div><div class="row">${txt('grado','Grado máx.',r)}${num('incl','Inclinación (°)',r)}</div>${txt('ref','Bloque de referencia',r)}</details>`;
+  case 'bici':return `<details><summary class="hint">Apuntar detalles (opcional)</summary><div class="row">${num('min','Minutos',r,p.min)}${num('dist','Distancia km (opc.)',r)}${num('resis','Resistencia (opc.)',r)}</div><div class="chips"><span class="hint" style="align-self:center">Intensidad:</span>${[...Array(10)].map((_,i)=>`<button class="chip${+r.intens===i+1?' on':''}" data-fv="intens:${i+1}">${i+1}</button>`).join('')}</div></details>`;
+  case 'tobillo':return `${escala('despues','¿Cuánto molesta hoy? (0-10)',r)}<details><summary class="hint">Más detalles</summary>${escala('antes','Dolor antes (0-10)',r)}${escala('rigidez','Rigidez (0-10)',r)}
     <div class="chips"><span class="hint" style="align-self:center">Inflamación:</span>${['No','Leve','Sí'].map(v=>`<button class="chip${r.inflam===v?' on':''}" data-fv="inflam:${v}">${v}</button>`).join('')}</div>
     <div class="chips"><span class="hint" style="align-self:center">Movilidad:</span>${['Peor','Igual','Mejor'].map(v=>`<button class="chip${r.mov===v?' on':''}" data-fv="mov:${v}">${v}</button>`).join('')}</div>
-    <div class="row" style="margin-top:8px">${num('cm','Rodilla-pared (cm), si te la ha indicado el fisio',r)}</div>${txt('ejer','Ejercicios hechos',r)}
+    <div class="row" style="margin-top:8px">${num('cm','Rodilla-pared (cm), si te la ha indicado el fisio',r)}</div>${txt('ejer','Ejercicios hechos',r)}</details>
     ${(r.despues!=null&&r.antes!=null&&+r.despues>+r.antes)||r.inflam==='Sí'?'<div class="card" style="margin-top:8px"><p style="font-size:15px">Ha ido a peor. No se sugerirán subidas de carga. Si se repite, coméntalo con el fisio.</p></div>':''}`;
-  case 'movilidad':return `<div class="chips">${['Cadera','Tobillo','Tren inferior','Espalda','Hombros','Muñecas'].map(z=>`<button class="chip${(r.zonas||[]).includes(z)?' on':''}" data-zona="${z}">${z}</button>`).join('')}</div><div class="row" style="margin-top:8px">${num('min','Minutos',r,p.min)}</div>`;
+  case 'movilidad':return `<details><summary class="hint">Zonas trabajadas (opcional)</summary><div class="chips">${['Cadera','Tobillo','Tren inferior','Espalda','Hombros','Muñecas'].map(z=>`<button class="chip${(r.zonas||[]).includes(z)?' on':''}" data-zona="${z}">${z}</button>`).join('')}</div></details>`;
   default:return `<p class="hint">Marca hecho cuando termines.</p>`;
   }
 }
@@ -302,19 +305,14 @@ function intervalo(){const p=ses.plan[idx],r=reg(p),tr=r.trabajo||p.trabajo,pa=p
     if(left<=0){if(r._st.fase==='trabajo'){r.done=(r.done||0)+1;guarda();if(r.done>=p.series){r._st=null;clearInterval(interval);beep(3);render();return}r._st={fase:'descanso',fin:Date.now()+pa*1000};beep(2)}else{r._st={fase:'trabajo',fin:Date.now()+tr*1000};beep(1)}render();left=(r._st.fin-Date.now())/1000}
     if(el)el.innerHTML=`<div class="k">${r._st.fase==='trabajo'?'Escalando · serie '+((r.done||0)+1):'Descanso'}</div><p style="font-size:52px;font-weight:800">${fmt(left)}</p>`},250)}
 function finForm(){
-  const c=ses.cierre||{},q=(k,l)=>`<div class="hint" style="margin-top:10px">${l}</div><div class="chips" style="margin-top:2px">${[1,2,3,4,5].map(v=>`<button class="chip${+c[k]===v?' on':''}" data-cf="${k}:${v}" style="min-width:44px">${v}</button>`).join('')}</div>`;
-  const prev=hechas().filter(s=>ses.diaId&&s.diaId===ses.diaId&&s.id!==ses.id).sort((a,b)=>b.inicio.localeCompare(a.inicio))[0];
-  $('entIn').innerHTML=`<div class="fq">Sesión terminada</div><p class="hint">${fmt(trans())} · ${Object.values(ses.reg).filter(ok).length} de ${ses.plan.length} ejercicios registrados. Todo opcional.</p>
-  ${q('energia','Energía')}${q('fatiga','Fatiga')}${q('motivacion','Motivación')}${q('calidad','Calidad del entrenamiento')}
-  <label class="hint" style="display:block;margin-top:10px">Molestias<input type="text" id="cf_molestias" value="${esc(c.molestias||'')}" style="width:100%"></label>
-  <label class="hint" style="display:block;margin-top:8px">¿Qué has mejorado?<input type="text" id="cf_mejorado" value="${esc(c.mejorado||'')}" style="width:100%"></label>
-  <label class="hint" style="display:block;margin-top:8px">¿Qué trabajar la próxima vez?<input type="text" id="cf_trabajar" value="${esc(c.trabajar||'')}" style="width:100%"></label>
-  <label class="hint" style="display:block;margin-top:8px">Nota de la sesión<textarea id="cf_nota" style="min-height:60px">${esc(ses.nota||'')}</textarea></label>
-  ${prev&&prev.cierre&&prev.cierre.trabajar?`<p class="hint">La última vez te apuntaste: “${esc(prev.cierre.trabajar)}”</p>`:''}
-  <button class="save" data-ea="cerrar">Guardar y cerrar</button><div class="act"><button data-ea="prev">‹ Volver a ejercicios</button></div>`;
+  const c=ses.cierre||{};
+  $('entIn').innerHTML=`<div class="fq" style="margin-top:20px">¿Qué tal ha ido?</div><p class="hint">${fmt(trans())} · ${Object.values(ses.reg).filter(ok).length} de ${ses.plan.length} hechos</p>
+  <div class="big">${[[2,'😫 Duro'],[3,'😐 Normal'],[4,'🙂 Bien'],[5,'💪 Genial']].map(([v,l])=>`<button data-cf="calidad:${v}" class="${+c.calidad===v?'on':''}">${l}</button>`).join('')}</div>
+  <details style="margin-top:10px"><summary class="hint">Añadir nota o molestias</summary><label class="hint" style="display:block;margin-top:8px">Molestias<input type="text" id="cf_molestias" value="${esc(c.molestias||'')}" style="width:100%"></label><label class="hint" style="display:block;margin-top:8px">Para la próxima<input type="text" id="cf_trabajar" value="${esc(c.trabajar||'')}" style="width:100%"></label><label class="hint" style="display:block;margin-top:8px">Nota<textarea id="cf_nota" style="min-height:60px">${esc(ses.nota||'')}</textarea></label><button class="save" data-ea="cerrar">Guardar</button></details>
+  <div class="act"><button data-ea="prev">‹ Volver a ejercicios</button></div>`;
 }
 function cerrarSesion(){
-  const c=ses.cierre=ses.cierre||{};['molestias','mejorado','trabajar'].forEach(k=>{const v=$('cf_'+k).value.trim();if(v)c[k]=v;else delete c[k]});ses.nota=$('cf_nota').value.trim();
+  const c=ses.cierre=ses.cierre||{};['molestias','trabajar'].forEach(k=>{const el=$('cf_'+k);if(!el)return;const v=el.value.trim();if(v)c[k]=v;else delete c[k]});if($('cf_nota'))ses.nota=$('cf_nota').value.trim();
   Object.values(ses.reg).forEach(r=>{delete r._reps;delete r._peso;delete r._rir;delete r._st});
   const princ=ses.plan.filter(p=>p.prio===1),hechos=princ.filter(p=>ok(ses.reg[p.id])).length;
   const era=ses.estado;
@@ -355,7 +353,7 @@ document.addEventListener('click',ev=>{
   if(d.tec){reg(p).tecnica=d.tec;guarda();render();return}
   if(d.fv){const [k,v]=d.fv.split(':'),r=reg(p);r[k]=isNaN(+v)?v:+v;guarda();render();return}
   if(d.zona){const r=reg(p);r.zonas=r.zonas||[];r.zonas=r.zonas.includes(d.zona)?r.zonas.filter(z=>z!==d.zona):[...r.zonas,d.zona];guarda();render();return}
-  if(d.cf){const [k,v]=d.cf.split(':');ses.cierre=ses.cierre||{};ses.cierre[k]=+v;A.save();finForm();return}
+  if(d.cf){const [k,v]=d.cf.split(':');ses.cierre=ses.cierre||{};ses.cierre[k]=+v;A.save();if(k==='calidad'){cerrarSesion();return}finForm();return}
   const r=p?reg(p):null;
   switch(d.ea){
     case 'eMin':guarda();cerrarUI();break;
@@ -393,6 +391,7 @@ function accionFuera(a,btn){
     case 'seguir':abrir();break;
     case 'durP':{const box=document.createElement('div');box.className='row';box.style.marginTop='8px';box.innerHTML=`<input type="number" inputmode="numeric" id="durIn" placeholder="Minutos" style="flex:1"><button class="rep" id="durOk">OK</button>`;btn.closest('.card').appendChild(box);$('durIn').focus();$('durOk').onclick=()=>{const v=+$('durIn').value;if(v>=15){durSel=v;pinta()}};break}
     case 'cambiar':detalle=detalle==='cambiar'?null:'cambiar';pinta();break;
+    case 'verBl':detalle=detalle==='ver'?null:'ver';pinta();break;
     case 'aplazar':e.sesiones.push({id:bid(),fecha:A.hoy(),diaId:siguiente().id,diaNombre:siguiente().nombre,inicio:new Date().toISOString(),estado:'aplazada',plan:[],reg:{}});A.save();A.flash('Aplazado: seguirá pendiente');pinta();break;
     case 'libre':empezar(null,true);break;
     case 'descanso':e.sesiones.push({id:bid(),fecha:A.hoy(),diaNombre:'Descanso',inicio:new Date().toISOString(),estado:'descanso',plan:[],reg:{}});A.save();A.flash('Día de descanso apuntado');pinta();break;
