@@ -310,12 +310,13 @@ h2.manana{margin-top:22px}.manL{opacity:.8}
 input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-width:100%;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
 .ed .row>*{min-width:0}
 .chip.det{background:light-dark(#e8f2ff,#0a2a4a);color:var(--blue);border-color:transparent;font-weight:500}
+.tiempo{font-size:15px;color:var(--mut);margin-top:6px;text-align:center}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
 <section id="vHoy">
   <div class="row hoyTop"><span id="hoyTxt" class="hint"></span><span id="saveTxt" class="hint"></span><span style="flex:1"></span><button class="av" id="av" data-tab="P" aria-label="Perfil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
-  <div class="heroT" id="heroT"><h1 id="saludo">Hola</h1></div>
+  <div class="heroT" id="heroT"><h1 id="saludo">Hola</h1><div id="tiempo" class="tiempo" hidden></div></div>
   <div class="cajaW"><textarea id="caja" rows="1" placeholder="Apunta o busca…"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="hint" id="micMsg" hidden></p>
   <div id="extra" hidden>
     <div class="chips" id="detect"></div><div class="chips" id="tipos"></div>
@@ -374,7 +375,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 27 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 28 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -489,6 +490,19 @@ function entiende(t0){
   const limpio=t.replace(/\s+/g,' ').replace(/\s+(a|el|para|sobre)$/i,'').trim();
   return {fecha,hora,limpio};
 }
+// Tiempo discreto bajo el saludo (Open-Meteo). Lugares en S.cfg.tiempo [{n,lat,lon}]; caché 1 h.
+const ICOT=w=>w===0?'☀️':w<=2?'🌤️':w===3?'☁️':w<=48?'🌫️':w<=67?'🌧️':w<=77?'🌨️':w<=82?'🌦️':'⛈️';
+let tiempoPid=0;
+async function pintaTiempo(){
+  const L=(S.cfg&&S.cfg.tiempo)||[],el=$('tiempo');if(!L.length||!el){if(el)el.hidden=true;return}
+  const pinta=c=>{const l=L[0],d=c.daily,cu=c.current,tarde=new Date().getHours()>=18,i=tarde?1:0;
+    el.innerHTML=`${ICOT(cu.weather_code)} ${Math.round(cu.temperature_2m)}° · ${tarde?'mañana':'hoy'} ${ICOT(d.weather_code[i])} ${Math.round(d.temperature_2m_max[i])}°/${Math.round(d.temperature_2m_min[i])}°${d.precipitation_probability_max[i]>=20?' · 💧'+d.precipitation_probability_max[i]+'%':''}`;el.hidden=false};
+  let c=null;try{c=JSON.parse(localStorage.getItem('cerebro-tiempo')||'null')}catch(x){}
+  if(c&&c.k===L[0].lat+','+L[0].lon){pinta(c);if(Date.now()-c.t<3600e3)return}
+  if(tiempoPid)return;tiempoPid=1;
+  try{const l=L[0],j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`)).json();
+    j.t=Date.now();j.k=l.lat+','+l.lon;localStorage.setItem('cerebro-tiempo',JSON.stringify(j));pinta(j)}catch(x){}finally{tiempoPid=0}
+}
 function nueva(tp,texto,extra={}){const e={id:uid(),tipo:tp,texto,tags:tagsDe(texto),creado:new Date().toISOString(),fecha:hoy(),...extra};S.e.push(e);return e}
 function guardar(){
   const t=$('caja').value.trim();if(!t)return;
@@ -520,6 +534,7 @@ function pendiente(){ // qué rutina toca ahora, en orden
 function pintaHoy(){
   const h=new Date().getHours(),f=hoy(),out=[];
   $('hoyTxt').textContent=largo(f).replace(/^./,c=>c.toUpperCase());
+  pintaTiempo();
   $('saludo').textContent=(h<6?'A dormir':h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches')+nom();pintaAv();
   const rut=pendiente()[0];
   if(rut&&!(S.cfg.ob&&S.cfg.ob.on&&rut.k!=='rev')){
