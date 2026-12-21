@@ -374,7 +374,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 26 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 27 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -986,6 +986,7 @@ window.A={get S(){return S},save,$,esc,hoy,addD,parse,diff,largo,hm,hace,ymd,now
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,dicOn=false;
 $('mic').addEventListener('click',()=>{
   const msg=t=>{$('micMsg').hidden=false;$('micMsg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('micMsg').hidden=true,7000)};
+  $('caja').focus();msg('Toca el 🎙️ del teclado (abajo a la derecha) y dicta.');return;
   if(!SR){$('caja').focus();msg('Este navegador no deja dictar desde la app. Usa el micro del teclado.');return}
   if(dicOn&&rec){rec.stop();return}
   rec=new SR();rec.lang='es-ES';rec.interimResults=true;rec.continuous=false;
