@@ -280,6 +280,13 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
 .calcPad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .calcPad button{font:inherit;font-size:30px;font-weight:500;height:64px;border-radius:18px;border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));background:var(--glass,rgba(255,255,255,.7));color:var(--ink);touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .calcPad button:active{transform:scale(.96);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.15))}
+.cmap{display:grid;grid-template-columns:28px repeat(8,1fr);gap:4px;margin-top:10px;align-items:center}
+.cmap b{font-size:12px;font-weight:600;color:var(--mut);text-align:center}
+.cmap i,.cmleg i{display:block;aspect-ratio:1;border-radius:7px}
+.cmap i[data-cmk]{cursor:pointer}
+.cm0{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+.cm1{background:light-dark(#b9dcf9,#1f4f7a)}.cm2{background:light-dark(#5aa6ee,#2f7fd0)}.cm3{background:light-dark(#0a4fa8,#8cc2ff)}
+.cmleg{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut)}.cmleg span{display:flex;align-items:center;gap:5px}.cmleg i{width:12px;aspect-ratio:1;border-radius:3px}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -344,7 +351,7 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 13 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 14 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
