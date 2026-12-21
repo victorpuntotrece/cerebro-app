@@ -310,13 +310,20 @@ h2.manana{margin-top:22px}.manL{opacity:.8}
 input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-width:100%;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
 .ed .row>*{min-width:0}
 .chip.det{background:light-dark(#e8f2ff,#0a2a4a);color:var(--blue);border-color:transparent;font-weight:500}
-.tiempo{font-size:15px;color:var(--mut);margin-top:6px;text-align:center}
+.tiempo{font-size:13px;margin-left:4px;white-space:nowrap}
+#semV{display:grid;gap:10px;margin-top:10px}
+.svD{all:unset;display:block;box-sizing:border-box;width:100%;padding:12px 14px;border-radius:18px;background:var(--card,light-dark(rgba(255,255,255,.7),rgba(44,44,46,.7)));border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));cursor:pointer;-webkit-user-select:none;user-select:none}
+.svD.hoy{box-shadow:inset 0 0 0 1.5px var(--blue)}.svD.pas{opacity:.55}
+.svT{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.svT b{font-size:15px;text-transform:capitalize}
+.svI{display:flex;gap:8px;align-items:stretch;padding:4px 0}.svH{flex:none;width:44px;font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums;padding-top:1px}
+.svB{flex:none;width:3px;border-radius:2px;background:var(--blue)}.svB.g{background:#34c759}.svB.r{background:#ff9500}
+.svX{font-size:15px;line-height:1.3;min-width:0}.svX small{display:block;font-size:12px;color:var(--mut)}.svV{font-size:13px}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
 <section id="vHoy">
-  <div class="row hoyTop"><span id="hoyTxt" class="hint"></span><span id="saveTxt" class="hint"></span><span style="flex:1"></span><button class="av" id="av" data-tab="P" aria-label="Perfil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
-  <div class="heroT" id="heroT"><h1 id="saludo">Hola</h1><div id="tiempo" class="tiempo" hidden></div></div>
+  <div class="row hoyTop"><span id="hoyTxt" class="hint"></span><span id="tiempo" class="tiempo hint" hidden></span><span id="saveTxt" class="hint"></span><span style="flex:1"></span><button class="av" id="av" data-tab="P" aria-label="Perfil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
+  <div class="heroT" id="heroT"><h1 id="saludo">Hola</h1></div>
   <div class="cajaW"><textarea id="caja" rows="1" placeholder="Apunta o busca…"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="hint" id="micMsg" hidden></p>
   <div id="extra" hidden>
     <div class="chips" id="detect"></div><div class="chips" id="tipos"></div>
@@ -346,8 +353,9 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <input type="search" id="buscar" placeholder="Buscar en todo: texto o #etiqueta">
   <div id="resBusq"></div>
   <div id="calBox">
+    <div class="seg" id="calV" style="margin:8px 0 0"></div>
     <div class="daynav" style="margin-top:8px"><button id="mPrev" aria-label="Mes anterior">‹</button><span class="hint"><span class="dot r"></span> tarea · <span class="dot"></span> apuntado · <span class="dot g"></span> entreno · <span class="dot e"></span> evento</span><button id="mNext" aria-label="Mes siguiente">›</button></div>
-    <div class="row" style="justify-content:space-between;align-items:center;margin:6px 0 8px"><div class="seg" id="calM" style="margin:0"></div><span class="hint leg" id="calLeg"></span></div><div class="cal" id="cal"></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin:6px 0 8px"><div class="seg" id="calM" style="margin:0"></div><span class="hint leg" id="calLeg"></span></div><div class="cal" id="cal"></div><div id="semV" hidden></div>
     <div class="daynav" style="margin-top:14px"><button id="prev" aria-label="Día anterior">‹</button><h2 id="diaTit" style="margin:0"></h2><button id="next" aria-label="Día siguiente">›</button></div>
     <div class="stats" id="stats"></div>
     <div id="lista"></div>
@@ -375,7 +383,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 28 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 29 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -496,7 +504,7 @@ let tiempoPid=0;
 async function pintaTiempo(){
   const L=(S.cfg&&S.cfg.tiempo)||[],el=$('tiempo');if(!L.length||!el){if(el)el.hidden=true;return}
   const pinta=c=>{const l=L[0],d=c.daily,cu=c.current,tarde=new Date().getHours()>=18,i=tarde?1:0;
-    el.innerHTML=`${ICOT(cu.weather_code)} ${Math.round(cu.temperature_2m)}° · ${tarde?'mañana':'hoy'} ${ICOT(d.weather_code[i])} ${Math.round(d.temperature_2m_max[i])}°/${Math.round(d.temperature_2m_min[i])}°${d.precipitation_probability_max[i]>=20?' · 💧'+d.precipitation_probability_max[i]+'%':''}`;el.hidden=false};
+    el.innerHTML=`· ${ICOT(cu.weather_code)} ${Math.round(cu.temperature_2m)}°${tarde?` · mañana ${ICOT(d.weather_code[1])} ${Math.round(d.temperature_2m_max[1])}°`:''}${d.precipitation_probability_max[i]>=20?' 💧'+d.precipitation_probability_max[i]+'%':''}`;el.hidden=false};
   let c=null;try{c=JSON.parse(localStorage.getItem('cerebro-tiempo')||'null')}catch(x){}
   if(c&&c.k===L[0].lat+','+L[0].lon){pinta(c);if(Date.now()-c.t<3600e3)return}
   if(tiempoPid)return;tiempoPid=1;
@@ -627,7 +635,20 @@ function pintaTareas(){
 /* ---------- Calendario + día ---------- */
 const ESLISTA=t=>LISTAS.some(l=>l[0]===t);
 const enDia=(e,f)=>e.hechaEn===f||(e.hechos||[]).includes(f)||(e.fecha===f&&!ESLISTA(e.tipo));
+let calVista='mes';
+function lunesDe(k){const d=parse(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+function semanaV(){
+  const l=lunesDe(diaVer),f=hoy();let h='';
+  for(let i=0;i<7;i++){const k=addD(l,i),ev=evDe(k),ts=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha&&(e.vence===k||(k===f&&e.vence&&e.vence<f))).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+    const ses=((S.ent||{}).sesiones||[]).filter(x=>x.fecha===k&&(x.estado==='completa'||x.estado==='parcial'));
+    const it=[...ev.map(e=>({h:e.ini||'',c:e.ent?'g':'e',t:(e.ent?'🧗 ':'')+esc(e.t),m:e.ini&&e.fin?e.ini+'–'+e.fin:''})),...ses.map(x=>({h:'✓',c:'g',t:esc(x.diaNombre.split('·')[0]),m:'entreno hecho'})),...ts.map(e=>({h:e.hora||'',c:'r',t:(e.prio==='alta'?'★ ':'')+esc(e.texto),m:e.vence<k?'vencida':'tarea'}))].sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
+    h+=`<button class="svD${k===f?' hoy':''}${k<f?' pas':''}" data-dia="${k}" data-semdia="1"><div class="svT"><b>${largo(k)}</b>${it.length?`<span class="hint">${it.length}</span>`:''}</div>${it.length?it.map(x=>`<div class="svI"><span class="svH">${x.h||'—'}</span><span class="svB ${x.c}"></span><span class="svX">${x.t}${x.m?`<small>${x.m}</small>`:''}</span></div>`).join(''):'<div class="hint svV">Libre</div>'}</button>`}
+  return h;
+}
 function pintaCal(){
+  $('calV').innerHTML=[['mes','Mes'],['sem','Semana']].map(([k,l])=>`<button class="${calVista===k?'on':''}" data-calv="${k}">${l}</button>`).join('');
+  const sem=calVista==='sem';$('cal').hidden=sem;$('calM').parentElement.hidden=sem;$('semV').hidden=!sem;
+  if(sem){const l=lunesDe(diaVer),d1=parse(l),d7=parse(addD(l,6));$('mTit').textContent=d1.getDate()+(d1.getMonth()!==d7.getMonth()?' '+MESL[d1.getMonth()].slice(0,3).toLowerCase():'')+' – '+d7.getDate()+' '+MESL[d7.getMonth()].toLowerCase();$('semV').innerHTML=semanaV();pintaDia();return}
   const [y,m]=mesVer.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(y,m-1,1-((first.getDay()+6)%7));
   $('mTit').textContent=MESL[m-1]+' '+y;
   const f=hoy(),cells=['L','M','X','J','V','S','D'].map(w=>`<div class="w">${w}</div>`);
@@ -925,6 +946,7 @@ document.addEventListener('click',ev=>{
   if(d.fe){fEdit=fEdit===d.fe?null:d.fe;refresh();return}
   if(d.setf){const [id,x]=d.setf.split('|');const e=byId(id);e.vence=x||null;if(!x)e.hora=null;fEdit=null;save();refresh();flash(x?'📅 '+hace(x).replace(/^./,c=>c.toUpperCase()):'Sin fecha');return}
   if(d.calm){calM=d.calm;pintaCal();return}
+  if(d.calv){calVista=d.calv;pintaCal();return}
   if(d.evd!=null&&evForm){const w=+d.evd,a=evForm.dias;evForm.t=$('evT').value;evForm.ini=$('evI').value;evForm.fin=$('evF').value;const i=a.indexOf(w);if(i<0)a.push(w);else a.splice(i,1);pintaDia();return}
   if(d.eve&&evForm){evForm.ent=!evForm.ent;evForm.t=$('evT').value;evForm.ini=$('evI').value;evForm.fin=$('evF').value;pintaDia();return}
   if(d.eeed){const [id,f]=d.eeed.split('|');evEd={id,f,serie:false};pintaCal();return}
@@ -946,7 +968,7 @@ document.addEventListener('click',ev=>{
   if(d.cs){S.cfg[d.cs].on=!S.cfg[d.cs].on;save();pintaYo();return}
   if(d.et){byId(editId).tipo=d.et;pintaDia();return}
   if(d.hdia){diaVer=d.hdia;mesVer=diaVer.slice(0,7);tab('C',true);return}
-  if(d.dia){diaVer=d.dia;mesVer=diaVer.slice(0,7);editId=null;pintaCal();return}
+  if(d.dia){diaVer=d.dia;mesVer=diaVer.slice(0,7);editId=null;if(d.semdia){calVista='mes'}pintaCal();if(d.semdia)$('diaTit').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(d.edit){editId=d.edit;confirmDel=false;pintaDia();return}
   switch(d.a){
     case 'rev':{const k=semanaRev()||lunes(hoy());historia(k,addD(k,6),'Tu semana',['revGo','Escribir la revisión']);break}
@@ -979,7 +1001,7 @@ $('buscar').addEventListener('input',pintaDia);
 $('prev').addEventListener('click',()=>{diaVer=addD(diaVer,-1);mesVer=diaVer.slice(0,7);editId=null;pintaCal()});
 $('next').addEventListener('click',()=>{diaVer=addD(diaVer,1);mesVer=diaVer.slice(0,7);editId=null;pintaCal()});
 const mesMas=n=>{const [y,m]=mesVer.split('-').map(Number);mesVer=ymd(new Date(y,m-1+n,1)).slice(0,7);pintaCal()};
-$('mPrev').addEventListener('click',()=>mesMas(-1));$('mNext').addEventListener('click',()=>mesMas(1));
+$('mPrev').addEventListener('click',()=>{if(calVista==='sem'){diaVer=addD(lunesDe(diaVer),-7);mesVer=diaVer.slice(0,7);pintaCal()}else mesMas(-1)});$('mNext').addEventListener('click',()=>{if(calVista==='sem'){diaVer=addD(lunesDe(diaVer),7);mesVer=diaVer.slice(0,7);pintaCal()}else mesMas(1)});
 $('fBack').addEventListener('click',()=>{if(F&&F.i>0){F.i--;pintaFlow()}});$('fClose').addEventListener('click',cerrarFlow);
 $('exp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S,null,1));$('footMsg').textContent='Copiado. Pégamelo en el chat si quieres que lo revise.'}catch(x){$('footMsg').textContent='No se pudo copiar desde aquí.'}});
 let bConf=false;
