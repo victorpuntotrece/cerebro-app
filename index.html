@@ -272,6 +272,9 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
 .stBars{display:flex;align-items:flex-end;gap:6px;height:120px;margin:10px 0}.stBars i{flex:1;background:#fff;border-radius:6px 6px 0 0}
 .stTap{position:absolute;inset:60px 0 120px;display:flex;z-index:1}.stTap i{flex:1}.stTap i:first-child{flex:.4}
 .stCta{position:relative;z-index:2;margin-top:18px;width:100%;min-height:56px;border-radius:999px;background:#fff;color:#111;font-size:18px;font-weight:600;border:0}
+
+input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:var(--ink)}
+.dinBar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin-top:12px;gap:2px}.dinBar i{display:block;height:100%}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -317,8 +320,9 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
 <section id="vYo" hidden>
   <div class="top"><span>Cómo vas y lo que te define</span><button class="hint" data-tab="P" style="min-height:30px">Perfil y ajustes ›</button></div>
   <h1>Panel</h1>
-  <div class="seg" id="pSeg"><button data-pv="datos">📊 Datos</button><button data-pv="listas">📋 Listas</button></div>
+  <div class="seg" id="pSeg"><button data-pv="datos">📊 Datos</button><button data-pv="listas">📋 Listas</button><button data-pv="dinero">💶 Dinero</button></div>
   <div id="pDatos" style="margin-top:12px"></div>
+  <div id="pDinero" hidden style="margin-top:12px"></div>
   <div id="pListas" hidden style="margin-top:12px"><div class="seg" id="seg"></div><div id="yoLista" style="margin-top:12px"></div></div>
 </section>
 <section id="vPer" hidden>
@@ -333,7 +337,7 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 9 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 10 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -370,7 +374,7 @@ const SUENO=['Fatal','Mal','Regular','Bien','Genial'],ENERGIA=['Hecho polvo','Ba
 const TDIA=['Sobrevivido','Piloto automático','Tranquilo','Bien aprovechado','Memorable'];
 const ANIMO=['Hundido','Bajo','Normal','Bien','Genial'],MANANA=['Tranquila, disfrutada','Normal','Con prisas'];
 const PREGS=['¿Qué has disfrutado hoy?','¿Qué has aprendido hoy?','¿Qué mejorarías de hoy?','¿Has estado presente o en piloto automático?','¿Qué estás posponiendo?'];
-const CFG0={am:{on:true,t:'07:30'},mid:{on:true,t:'11:00'},pm:{on:true,t:'21:30'},rev:{on:true,t:'18:00'},ob:{on:true}};
+const CFG0={am:{on:true,t:'07:30'},mid:{on:true,t:'11:00'},pm:{on:true,t:'21:30'},rev:{on:true,t:'18:00'},ob:{on:true},dinCifrado:true};
 
 let S={e:[],d:{},visto:{},rev:{},cfg:CFG0};
 let mem=false;
@@ -557,7 +561,7 @@ function entRow(e,conFecha){
 /* ---------- Yo ---------- */
 function pintaYo(){
   $('perT').textContent=S.cfg.nombre||'Perfil';if(document.activeElement!==$('nombre'))$('nombre').value=S.cfg.nombre||'';
-  [...$('pSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.pv===pv));$('pDatos').hidden=pv!=='datos';$('pListas').hidden=pv!=='listas';
+  [...$('pSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.pv===pv));$('pDatos').hidden=pv!=='datos';$('pListas').hidden=pv!=='listas';$('pDinero').hidden=pv!=='dinero';if(pv==='dinero'&&window.DIN)DIN.pinta();
   if(pv==='datos')pintaDash();
   $('seg').innerHTML=LISTAS.map(([n,em])=>`<button class="${n===lista?'on':''}" data-lista="${n}">${em} ${n} <span class="hint">${S.e.filter(e=>e.tipo===n&&!e.hecha).length}</span></button>`).join('');
   const [n,em,desc]=LISTAS.find(l=>l[0]===lista);
@@ -873,6 +877,7 @@ setInterval(()=>{if(!$('vHoy').hidden&&document.activeElement!==$('caja'))pintaH
 }
 </script>
 <script src="ent.js"></script>
+<script src="dinero.js"></script>
 <script src="sync.js"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})});let rl=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=true;if(document.activeElement&&document.activeElement.id==='caja'&&document.activeElement.value)return;location.reload()})}</script>
 </body></html>
