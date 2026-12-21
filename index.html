@@ -309,6 +309,7 @@ h2.manana{margin-top:22px}.manL{opacity:.8}
 .agNow{position:relative;height:14px;margin:2px 0}.agNow::before{content:"";position:absolute;left:52px;right:0;top:7px;height:1.5px;background:#ff3b30}.agNow span{position:absolute;left:0;top:0;font-size:11px;font-weight:700;color:#ff3b30;font-variant-numeric:tabular-nums}
 input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-width:100%;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
 .ed .row>*{min-width:0}
+.chip.det{background:light-dark(#e8f2ff,#0a2a4a);color:var(--blue);border-color:transparent;font-weight:500}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -317,7 +318,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <div class="heroT" id="heroT"><h1 id="saludo">Hola</h1></div>
   <div class="cajaW"><textarea id="caja" rows="1" placeholder="Apunta o busca…"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="hint" id="micMsg" hidden></p>
   <div id="extra" hidden>
-    <div class="chips" id="tipos"></div>
+    <div class="chips" id="detect"></div><div class="chips" id="tipos"></div>
     <div id="cuandoBox" hidden><div class="chips" id="cuando"></div><div class="row" style="margin-top:8px"><input type="date" id="vF" aria-label="Fecha"><input type="time" id="vH" aria-label="Hora"></div><div class="chips"><button class="chip" id="vImp">⭐ Importante</button></div></div>
     <div class="chips" id="sug"></div>
     <button class="save" id="guardar">Guardar</button>
@@ -373,7 +374,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 25 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 26 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -402,7 +403,8 @@ const hoy=()=>ymd(new Date());
 const hace=f=>{const n=diff(hoy(),f);return n===0?'hoy':n===1?'ayer':n===-1?'mañana':n<0?('en '+(-n)+' días'):('hace '+n+' días')};
 
 const TIPOS=['Nota','Tarea','Aprendizaje','Momento','Quiero hacer','Me encanta','Me fascina','No soporto','Me altera'];
-const EMO={'Nota':'📝','Tarea':'✅','Aprendizaje':'💡','Momento':'📸','Quiero hacer':'✨','Me encanta':'❤️','Me fascina':'🤩','No soporto':'😤','Me altera':'🌩️'};
+const CAP=['Nota','Tarea','Evento','Aprendizaje','Momento','Quiero hacer','Me encanta','Me fascina','No soporto','Me altera'];
+const EMO={'Evento':'🗓️','Nota':'📝','Tarea':'✅','Aprendizaje':'💡','Momento':'📸','Quiero hacer':'✨','Me encanta':'❤️','Me fascina':'🤩','No soporto':'😤','Me altera':'🌩️'};
 const LISTAS=[['Quiero hacer','✨','Cosas que te gustaría hacer. No son tareas: sin fecha ni prisa.'],['Me encanta','❤️','Para repetirlas más. Marca cuándo lo haces.'],['Me fascina','🤩','Lo que te despierta curiosidad.'],['No soporto','😤','Identificadas para esquivarlas.'],['Me altera','🌩️','Lo que te quita la calma y qué haces al respecto.']];
 const VAL={Fatal:'😫',Mal:'😕',Regular:'😐',Bien:'🙂',Genial:'😄','Hecho polvo':'🪫',Baja:'😴',Normal:'🙂',Buena:'⚡','De puta madre':'🚀',Sobrevivido:'🫠','Piloto automático':'🤖',Tranquilo:'😌','Bien aprovechado':'💪',Memorable:'🌟',Hundido:'😞',Bajo:'😕','Tranquila, disfrutada':'☕','Con prisas':'🏃','Sí, bastante':'💧',Poco:'🥤',Nada:'🏜️','Aquí, en lo que hago':'🎯','En otra parte':'💭','En el móvil':'📱'};
 const lab=v=>(VAL[v]?VAL[v]+'  ':'')+v;
@@ -451,8 +453,12 @@ function pintaCaja(){
   const t=$('caja').value,on=t.trim().length>0;
   $('extra').hidden=!on;$('hoy').hidden=on;document.body.classList.toggle('escribiendo',on);
   if(!on)return;
-  $('tipos').innerHTML=TIPOS.map(x=>`<button class="chip${x===tipo?' on':''}" data-tipo="${x}">${EMO[x]} ${x}</button>`).join('');
-  $('cuandoBox').hidden=tipo!=='Tarea';
+  const P=entiende(t);auto=P;
+  if(!tipoManual){const nt=P.hora&&P.fecha!==undefined?'Evento':P.fecha?'Tarea':'Nota';if(P.fecha||P.hora)tipo=nt;else if(tipo==='Evento'||tipo==='Tarea')tipo='Nota'}
+  if((tipo==='Tarea'||tipo==='Evento')&&(P.fecha||P.hora)){if(P.fecha){cuando=P.fecha;$('vF').value=P.fecha}else if(!$('vF').value){cuando=hoy();$('vF').value=hoy()}if(P.hora)$('vH').value=P.hora}
+  $('detect').innerHTML=P.fecha||P.hora?`<span class="chip on det">✨ ${P.fecha?(P.fecha===hoy()?'Hoy':P.fecha===addD(hoy(),1)?'Mañana':largo(P.fecha)):'Hoy'}${P.hora?' · '+P.hora:''} · ${esc(P.limpio||'')}</span>`:'';
+  $('tipos').innerHTML=CAP.map(x=>`<button class="chip${x===tipo?' on':''}" data-tipo="${x}">${EMO[x]} ${x}</button>`).join('');
+  $('cuandoBox').hidden=tipo!=='Tarea'&&tipo!=='Evento';$('vImp').hidden=tipo==='Evento';
   const op=[['Hoy',hoy()],['Mañana',addD(hoy(),1)],['Finde',addD(hoy(),(6-new Date().getDay()+7)%7)],['Sin fecha',null]];
   $('cuando').innerHTML=op.map(([l,v])=>`<button class="chip${cuando===v?' on':''}" data-cuando="${v??''}">${l}</button>`).join('');
   if($('vF').value!==(cuando||''))$('vF').value=cuando||'';
@@ -461,13 +467,40 @@ function pintaCaja(){
   const m=buscar(t);
   $('matches').innerHTML=m.length?`<h2>Ya tienes apuntado</h2>`+m.map(e=>`<div class="match">${entHTML(e)}</div>`).join(''):'';
 }
+// Entiende fechas y horas escritas: "mañana a las 14", "el jueves 9:30", "el 24 a las 2 de la tarde", "24/12 14h"
+let tipoManual=false,auto=null;
+function entiende(t0){
+  let t=' '+t0+' ',fecha,hora;const low=s=>s.toLowerCase();const H=hoy();
+  const quita=re=>{t=t.replace(re,' ')};
+  const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  let m;
+  if(m=low(t).match(/\s(pasado\s+mañana)\s/)){fecha=addD(H,2);quita(/\s(pasado\s+mañana)(?=\s)/i)}
+  else{let pm=false;if(/\s(por|de)\s+la\s+mañana(?=\s)/i.test(t)){pm=true;t=t.replace(/\s(por|de)\s+la\s+mañana(?=\s)/i,' ')}
+    if(/\smañana(?=\s)/i.test(t)){fecha=addD(H,1);quita(/\smañana(?=\s)/i)}}
+  if(!fecha&&/\shoy\s/i.test(t)){fecha=H;quita(/\shoy(?=\s)/i)}
+  if(!fecha&&(m=low(t).match(/\s(?:el\s+|este\s+|próximo\s+|el\s+próximo\s+)?(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo)\s/))){let w=DIAS.indexOf(m[1].replace('miercoles','miércoles').replace('sabado','sábado'));let d=(w-parse(H).getDay()+7)%7;if(d===0)d=7;fecha=addD(H,d);quita(new RegExp('\\s(?:el\\s+|este\\s+|próximo\\s+|el\\s+próximo\\s+)?'+m[1]+'(?=\\s)','i'))}
+  if(!fecha&&(m=low(t).match(/\s(?:el\s+)?(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s/))){const y=+H.slice(0,4),mo=MESES.indexOf(m[2]);let f=y+'-'+z(mo+1)+'-'+z(+m[1]);if(f<H)f=(y+1)+f.slice(4);fecha=f;quita(new RegExp('\\s(?:el\\s+)?'+m[1]+'\\s+de\\s+'+m[2]+'(?=\\s)','i'))}
+  if(!fecha&&(m=t.match(/\s(\d{1,2})[\/](\d{1,2})(?:[\/](\d{2,4}))?\s/))){const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):H.slice(0,4);let f=y+'-'+z(+m[2])+'-'+z(+m[1]);if(!m[3]&&f<H)f=(+y+1)+f.slice(4);fecha=f;quita(new RegExp('\\s'+m[0].trim().replace(/\//g,'\\/')+'(?=\\s)'))}
+  if(!fecha&&(m=low(t).match(/\s(?:el\s+(?:día\s+)?|día\s+)(\d{1,2})\s/))){const d=+m[1];if(d>=1&&d<=31){let f=H.slice(0,8)+z(d);if(f<H){const nx=new Date(+H.slice(0,4),+H.slice(5,7),d);f=ymd(nx)}fecha=f;quita(new RegExp('\\s(?:el\\s+(?:día\\s+)?|día\\s+)'+m[1]+'(?=\\s)','i'))}}
+  if(m=low(t).match(/\s(?:a\s+las?\s+|sobre\s+las?\s+|las\s+)?(\d{1,2})(?:[:.h](\d{2}))?\s*(h|horas)?(?:\s+de\s+la\s+(mañana|tarde|noche)|\s+del\s+mediodía)?\s/)){
+    const pre=/\s(a\s+las?|sobre\s+las?|las)\s+$/.test(low(t).slice(0,m.index+1+m[0].trimStart().indexOf(m[1])))||/a\s+las?|sobre|las/.test(m[0]);
+    if(pre||m[2]||m[3]||m[4]){let h=+m[1],mi=m[2]?+m[2]:0;if(m[4]&&(m[4]==='tarde'||m[4]==='noche')&&h<12)h+=12;if(h<24&&mi<60){hora=z(h)+':'+z(mi);t=t.replace(m[0].replace(/^\s|\s$/g,'').length?new RegExp('\\s'+m[0].trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s)','i'):/$^/,' ')}}}
+  if(!hora&&/\sa\s+mediodía\s/i.test(t)){hora='14:00';quita(/\sa\s+mediodía(?=\s)/i)}
+  const limpio=t.replace(/\s+/g,' ').replace(/\s+(a|el|para|sobre)$/i,'').trim();
+  return {fecha,hora,limpio};
+}
 function nueva(tp,texto,extra={}){const e={id:uid(),tipo:tp,texto,tags:tagsDe(texto),creado:new Date().toISOString(),fecha:hoy(),...extra};S.e.push(e);return e}
 function guardar(){
   const t=$('caja').value.trim();if(!t)return;
-  const e=nueva(tipo,t);e.tags=[...new Set([...e.tags,...sel])];
+  const P=entiende(t),txt=(P.fecha||P.hora)&&P.limpio?P.limpio:t;
+  if(tipo==='Evento'){const f=$('vF').value||cuando||hoy(),ini=$('vH').value||null;let fin=null;if(ini){const [h,m]=ini.split(':').map(Number);fin=String(Math.min(23,h+1)).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+    (S.ev=S.ev||[]).push({id:uid(),t:txt.replace(/^./,c=>c.toUpperCase()),f,ini,fin});save();
+    $('caja').value='';$('vF').value='';$('vH').value='';imp=false;tipo='Nota';tipoManual=false;cuando=null;sel.clear();
+    pintaCaja();pintaHoy();flash(`🗓️ Evento: ${f===hoy()?'hoy':f===addD(hoy(),1)?'mañana':largo(f)}${ini?' a las '+ini:''}`);$('caja').blur();return}
+  const e=nueva(tipo,tipo==='Tarea'?txt:t);e.tags=[...new Set([...e.tags,...sel])];
   if(tipo==='Tarea'){e.vence=$('vF').value||cuando;e.hora=e.vence&&$('vH').value||null;e.prio=imp?'alta':null;e.hecha=false}
   save();
-  $('caja').value='';$('vF').value='';$('vH').value='';imp=false;tipo='Nota';cuando=null;sel.clear();
+  $('caja').value='';$('vF').value='';$('vH').value='';imp=false;tipo='Nota';tipoManual=false;cuando=null;sel.clear();
   pintaCaja();pintaHoy();flash(`${EMO[e.tipo]} Guardado`);$('caja').blur();
 }
 function flash(m){const s=$('saveTxt');s.textContent=m;clearTimeout(flash.t);flash.t=setTimeout(()=>s.textContent='',2500)}
@@ -860,7 +893,7 @@ document.addEventListener('click',ev=>{
   if(d.habx){S.hab=(S.hab||[]).filter(h=>h.id!==d.habx);save();pintaYo();pintaHoy();return}
   if(d.habn){const t=$('habT').value.trim();if(!t)return;S.hab=S.hab||[];S.hab.push({id:Date.now().toString(36),t,dias:[...document.querySelectorAll('[data-habd].on')].map(b=>+b.dataset.habd)});save();pintaYo();pintaHoy();return}
   if(d.habd!=null){b.classList.toggle('on');return}
-  if(d.tipo){tipo=d.tipo;if(tipo!=='Tarea')cuando=null;pintaCaja();return}
+  if(d.tipo){tipo=d.tipo;tipoManual=true;if(tipo!=='Tarea')cuando=null;pintaCaja();return}
   if('cuando' in d){cuando=d.cuando||null;pintaCaja();return}
   if('nt' in d){$('nTf').value=d.nt;pintaNT();return}
   if(d.tag){sel.has(d.tag)?sel.delete(d.tag):sel.add(d.tag);pintaCaja();return}
