@@ -373,7 +373,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 23 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 24 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -799,10 +799,12 @@ const WD=['D','L','M','X','J','V','S'];
 const entHecho=f=>((S.ent||{}).sesiones||[]).some(x=>x.fecha===f&&(x.estado==='completa'||x.estado==='parcial'));
 // Un evento de un día ya pasado solo queda si lo marcaste como hecho (o, si es de entreno, si hay sesión ese día)
 const evOk=(f,e)=>!!(((S.d[f]||{}).evOk||{})[e.id])||(e.ent&&entHecho(f));
-const evTodos=f=>{const w=parse(f).getDay();return (S.ev||[]).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f)).sort((a,b)=>(a.ini||'99').localeCompare(b.ini||'99'))};
-const evDe=f=>{const w=parse(f).getDay();return (S.ev||[]).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f)&&!(f<hoy()&&!evOk(f,e))).sort((a,b)=>(a.ini||'99').localeCompare(b.ini||'99'))};
+const evMod=f=>e=>e.mod&&e.mod[f]?{...e,...e.mod[f],cambiado:true}:e;
+const evTodos=f=>{const w=parse(f).getDay();return (S.ev||[]).map(evMod(f)).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f)).sort((a,b)=>(a.ini||'99').localeCompare(b.ini||'99'))};
+const evDe=f=>{const w=parse(f).getDay();return (S.ev||[]).map(evMod(f)).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f)&&!(f<hoy()&&!evOk(f,e))).sort((a,b)=>(a.ini||'99').localeCompare(b.ini||'99'))};
 const evH=e=>e.ini?(e.ini+(e.fin?'–'+e.fin:'')):'Todo el día';
 let evForm=null;
+let evEd=null;
 function formEv(f){const x=evForm;return `<div class="card ed"><input type="text" id="evT" placeholder="Qué (ej. Escalada)" value="${esc(x.t||'')}" style="width:100%;border-radius:14px;background:var(--soft)">
  <div class="row" style="margin-top:8px"><label class="hint" style="flex:1">Empieza<input type="time" id="evI" value="${esc(x.ini||'')}" style="width:100%"></label><label class="hint" style="flex:1">Acaba<input type="time" id="evF" value="${esc(x.fin||'')}" style="width:100%"></label></div>
  <div class="hint" style="margin-top:8px">Repetir cada semana</div><div class="chips">${[1,2,3,4,5,6,0].map(w=>`<button class="chip${(x.dias||[]).includes(w)?' on':''}" data-evd="${w}">${WD[w]}</button>`).join('')}</div>
@@ -811,7 +813,7 @@ function formEv(f){const x=evForm;return `<div class="card ed"><input type="text
 function evLista(f){
   const ev=f<hoy()?evTodos(f):evDe(f);let h='<div class="sub">Eventos <button class="hint" data-a="evNew" style="min-height:28px;float:right">+ Añadir</button></div>';
   if(evForm)h+=formEv(f);
-  h+=ev.map(e=>`<div class="card ent"><div class="k">${evH(e)}${e.dias?' · cada '+e.dias.map(w=>WD[w]).join(' '):''}</div><p style="${f<hoy()&&!evOk(f,e)?'opacity:.45;text-decoration:line-through':''}">${e.ent?'🧗 ':''}${esc(e.t)}</p><div class="act">${f<=hoy()&&!e.ent?`<button data-evok="${e.id}|${f}">${evOk(f,e)?'✓ Hecho':(f<hoy()?'No hecho · lo hice':'Marcar hecho')}</button>`:''}${e.dias?`<button data-evx="${e.id}|${f}">Quitar solo este día</button>`:''}<button class="danger" data-evdel="${e.id}">${e.dias?'Borrar la serie':'Borrar'}</button></div></div>`).join('');
+  h+=ev.map(e=>evEd&&evEd.id===e.id&&evEd.f===f?`<div class="card ed"><div class="k">${esc(e.t)} · ${evEd.serie?'toda la serie':'solo '+largo(f)}</div><div class="row" style="margin-top:8px"><label class="hint" style="flex:1">Empieza<input type="time" id="eeI" value="${esc(e.ini||'')}"></label><label class="hint" style="flex:1">Acaba<input type="time" id="eeF" value="${esc(e.fin||'')}"></label></div>${e.dias?`<div class="chips" style="margin-top:8px"><button class="chip${!evEd.serie?' on':''}" data-eeserie="0">Solo este día</button><button class="chip${evEd.serie?' on':''}" data-eeserie="1">Toda la serie</button></div>`:''}<div class="act"><button class="p" data-eeok="1">Guardar</button><button data-eex="1">Cancelar</button>${e.cambiado?'<button data-eereset="1">Volver a la hora normal</button>':''}</div></div>`:`<div class="card ent"><div class="k">${evH(e)}${e.cambiado?' · cambiado este día':e.dias?' · cada '+e.dias.map(w=>WD[w]).join(' '):''}</div><p style="${f<hoy()&&!evOk(f,e)?'opacity:.45;text-decoration:line-through':''}">${e.ent?'🧗 ':''}${esc(e.t)}</p><div class="act"><button data-eeed="${e.id}|${f}">✏️ Cambiar hora</button>${f<=hoy()&&!e.ent?`<button data-evok=""${e.id}|${f}">${evOk(f,e)?'✓ Hecho':(f<hoy()?'No hecho · lo hice':'Marcar hecho')}</button>`:''}${e.dias?`<button data-evx="${e.id}|${f}">Quitar solo este día</button>`:''}<button class="danger" data-evdel="${e.id}">${e.dias?'Borrar la serie':'Borrar'}</button></div></div>`).join('');
   return h}
 /* ---------- Mapa del calendario ---------- */
 let calM='act';
@@ -877,6 +879,11 @@ document.addEventListener('click',ev=>{
   if(d.calm){calM=d.calm;pintaCal();return}
   if(d.evd!=null&&evForm){const w=+d.evd,a=evForm.dias;evForm.t=$('evT').value;evForm.ini=$('evI').value;evForm.fin=$('evF').value;const i=a.indexOf(w);if(i<0)a.push(w);else a.splice(i,1);pintaDia();return}
   if(d.eve&&evForm){evForm.ent=!evForm.ent;evForm.t=$('evT').value;evForm.ini=$('evI').value;evForm.fin=$('evF').value;pintaDia();return}
+  if(d.eeed){const [id,f]=d.eeed.split('|');evEd={id,f,serie:false};pintaCal();return}
+  if(d.eeserie!=null){evEd.serie=d.eeserie==='1';pintaCal();return}
+  if(d.eex){evEd=null;pintaCal();return}
+  if(d.eereset){const e=(S.ev||[]).find(x=>x.id===evEd.id);if(e&&e.mod)delete e.mod[evEd.f];evEd=null;save();pintaCal();return}
+  if(d.eeok){const e=(S.ev||[]).find(x=>x.id===evEd.id),ini=$('eeI').value||null,fin=$('eeF').value||null;if(e){if(evEd.serie||!e.dias){e.ini=ini;e.fin=fin;if(e.mod)delete e.mod[evEd.f]}else{e.mod=e.mod||{};e.mod[evEd.f]={ini,fin}}}evEd=null;save();pintaCal();flash('🗓️ Hora cambiada');return}
   if(d.evx){const [id,f]=d.evx.split('|'),e=(S.ev||[]).find(x=>x.id===id);(e.excl=e.excl||[]).push(f);save();pintaCal();return}
   if(d.evdel){if(b.dataset.c){S.ev=(S.ev||[]).filter(x=>x.id!==d.evdel);save();pintaCal()}else{b.dataset.c=1;b.textContent='¿Seguro? Toca otra vez'}return}
   if(d.done){const e=byId(d.done);e.hecha=true;e.hechaEn=hoy();save();refresh();flash('🎉 Hecha');return}
