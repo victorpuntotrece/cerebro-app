@@ -318,6 +318,8 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
 .svI{display:flex;gap:8px;align-items:stretch;padding:4px 0}.svH{flex:none;width:44px;font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums;padding-top:1px}
 .svB{flex:none;width:3px;border-radius:2px;background:var(--blue)}.svB.g{background:#34c759}.svB.r{background:#ff9500}
 .svX{font-size:15px;line-height:1.3;min-width:0}.svX small{display:block;font-size:12px;color:var(--mut)}.svV{font-size:13px}
+#saludo{font-size:30px;line-height:1.15}#saludo .hK{display:block;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+#saludo .hS{display:block;font-size:17px;font-weight:500;color:var(--blue);margin-top:6px;letter-spacing:0}#saludo .hA{display:block;font-size:20px;font-weight:500;line-height:1.3;letter-spacing:0}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -383,7 +385,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 29 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 30 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -511,6 +513,20 @@ async function pintaTiempo(){
   try{const l=L[0],j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`)).json();
     j.t=Date.now();j.k=l.lat+','+l.lon;localStorage.setItem('cerebro-tiempo',JSON.stringify(j));pinta(j)}catch(x){}finally{tiempoPid=0}
 }
+// Portada: lo próximo con hora; si no hay, tareas de hoy; si no, un aprendizaje tuyo para repasar.
+function heroTxt(){
+  const f=hoy(),m=addD(f,1),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const it=k=>[...evDe(k).filter(e=>e.ini).map(e=>({k,h:e.ini,t:e.t})),...S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha&&e.vence===k&&e.hora).map(e=>({k,h:e.hora,t:e.texto}))];
+  const prox=[...it(f).filter(x=>x.h>hm),...it(m)].sort((a,b)=>(a.k+a.h).localeCompare(b.k+b.h))[0];
+  if(prox){const [H,M]=prox.h.split(':').map(Number),d=parse(prox.k);d.setHours(H,M);const min=Math.round((d-now)/6e4);
+    const falta=min<60?`en ${min} min`:min<24*60?`en ${Math.round(min/60)} h`:'';
+    return `<span class="hK">Lo próximo</span>${esc(prox.t.replace(/^./,c=>c.toUpperCase()))}<span class="hS">${prox.k===f?'hoy':'mañana'} a las ${prox.h}${falta?' · '+falta:''}</span>`}
+  const pend=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha&&e.vence&&e.vence<=f).length;
+  if(pend)return `<span class="hK">Hoy</span>${pend} ${pend===1?'tarea pendiente':'tareas pendientes'}<span class="hS">y nada más con hora</span>`;
+  const ap=S.e.filter(e=>e.tipo==='Aprendizaje');
+  if(ap.length){const x=ap[(+f.replace(/-/g,''))%ap.length];return `<span class="hK">💡 Para recordar</span><span class="hA">${esc(x.texto)}</span>`}
+  return `<span class="hK">Día libre</span>Nada con hora hoy ni mañana`;
+}
 function nueva(tp,texto,extra={}){const e={id:uid(),tipo:tp,texto,tags:tagsDe(texto),creado:new Date().toISOString(),fecha:hoy(),...extra};S.e.push(e);return e}
 function guardar(){
   const t=$('caja').value.trim();if(!t)return;
@@ -543,7 +559,7 @@ function pintaHoy(){
   const h=new Date().getHours(),f=hoy(),out=[];
   $('hoyTxt').textContent=largo(f).replace(/^./,c=>c.toUpperCase());
   pintaTiempo();
-  $('saludo').textContent=(h<6?'A dormir':h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches')+nom();pintaAv();
+  $('saludo').innerHTML=heroTxt();pintaAv();
   const rut=pendiente()[0];
   if(rut&&!(S.cfg.ob&&S.cfg.ob.on&&rut.k!=='rev')){
     const btn=rut.k==='rev'?`<button class="p" data-a="rev">Hacer la revisión</button>`:`<button class="p" data-flow="${rut.k}">Empezar</button>`;
