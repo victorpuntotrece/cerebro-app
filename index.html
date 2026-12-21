@@ -197,6 +197,43 @@ nav button svg{stroke-width:2.2}
 .fq{color:#fff}
 
 @media (prefers-reduced-motion:reduce){#ban,.fbar span,.sw::after{transition:none}}
+
+/* ===== Blanco minimal Apple con cristal ===== */
+:root{--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#86868b,#98989d);--soft:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.08));--blue:light-dark(#0071e3,#2997ff);--glass:light-dark(rgba(255,255,255,.62),rgba(28,28,30,.6));--glass2:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1))}
+body{background:light-dark(#f5f5f7,#000);color:var(--ink)}
+body::before{background:radial-gradient(60% 40% at 90% 0%,var(--tA) 0,transparent 70%),radial-gradient(55% 35% at 0% 30%,var(--tB) 0,transparent 70%),light-dark(#f5f5f7,#000);filter:none!important}
+body{--tA:light-dark(rgba(170,190,255,.45),rgba(60,80,160,.35));--tB:light-dark(rgba(255,200,230,.35),rgba(120,60,110,.25))}
+body[data-v=T]{--tA:light-dark(rgba(160,215,255,.5),rgba(40,100,160,.35));--tB:light-dark(rgba(200,235,255,.4),rgba(30,70,120,.25))}
+body[data-v=E]{--tA:light-dark(rgba(255,205,160,.5),rgba(150,80,30,.35));--tB:light-dark(rgba(255,230,190,.4),rgba(120,60,20,.25))}
+body[data-v=C]{--tA:light-dark(rgba(180,200,255,.5),rgba(50,70,160,.35));--tB:light-dark(rgba(210,225,255,.4),rgba(40,60,120,.25))}
+body[data-v=Y]{--tA:light-dark(rgba(220,190,255,.5),rgba(100,50,150,.35));--tB:light-dark(rgba(255,205,225,.4),rgba(130,50,90,.25))}
+h1,h2,.top,.heroT p,.daynav button,.cal .w,.fq{color:var(--ink)}
+.top,.heroT p{color:var(--mut);opacity:1}
+.hint{color:var(--mut);opacity:1}
+h1{letter-spacing:-.025em}
+.heroT h1{font-weight:600;font-size:40px}
+.card,.list,.ent,.ed,.match,.stats div,.cal button,.big button,.wk div,.nv,.foot button,.pills button,.add input{background:var(--glass)!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.05);border:.5px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08))}
+textarea,input[type=search],input[type=text],input[type=number],input[type=date],input[type=time]{background:var(--glass);border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));box-shadow:0 4px 20px rgba(0,0,0,.04)}
+textarea:focus,input:focus{box-shadow:0 0 0 4px light-dark(rgba(0,113,227,.18),rgba(41,151,255,.3))}
+.chip,.seg button{background:var(--glass2);color:var(--ink);border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
+.chip.on,.seg button.on,.card .chip.on,.ed .chip.on,.card .seg button.on{background:var(--ink);color:light-dark(#fff,#000)}
+.chip.t{color:var(--ink)}.chip.t.on{background:var(--ink);color:light-dark(#fff,#000)}
+section>.act button,.fl>.act button,#entBody>.act button,.fl .act button{background:var(--glass2);color:var(--ink)}
+.act button.p,section>.act button.p,#entBody>.act button.p{background:var(--blue);color:#fff}
+.save,.card .save,.ed .save{background:var(--blue);color:#fff;backdrop-filter:none}
+.mic svg{stroke:var(--ink)}
+.av{background:var(--glass);color:var(--ink);border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
+nav{background:light-dark(rgba(255,255,255,.7),rgba(30,30,32,.7));box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 40px rgba(0,0,0,.08);border:.5px solid light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08))}
+nav button{opacity:.55}nav button.on{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.1));opacity:1;color:var(--blue)}
+#flow,#rev,#ent{background:light-dark(#f5f5f7,#000);color:var(--ink)}
+#fBack,#fClose{color:var(--blue)}
+.fbar{background:var(--soft)}.fbar span{background:var(--blue)}
+.big button.on{outline:2px solid var(--blue)}
+.cal button.sel{background:var(--ink)!important;color:light-dark(#fff,#000)}
+.cal button.hoy{color:var(--blue)}.cal button.sel.hoy{color:light-dark(#fff,#000)}
+.card .bars i,.bars i{background:var(--blue);opacity:1}
+#ban .ic{background:var(--blue)}
+.tag{color:var(--blue)}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
