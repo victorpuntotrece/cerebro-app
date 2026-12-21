@@ -239,6 +239,7 @@ nav button{opacity:.55}nav button.on{background:light-dark(rgba(0,0,0,.05),rgba(
 .hoyTop{align-items:center;gap:8px;margin-bottom:4px}.hoyTop .av{width:40px;height:40px}
 .heroT{padding:9vh 6px 18px}
 .cajaW{position:relative}
+.cfg input[type=time]{min-width:104px;padding:8px 12px}
 #caja{width:100%;font-size:20px;min-height:68px;padding:21px 70px 21px 24px;border-radius:30px;box-shadow:0 2px 6px rgba(0,0,0,.04),0 18px 50px rgba(0,0,0,.09)}
 .cajaW .mic{position:absolute;right:8px;bottom:8px;width:52px;height:52px;background:transparent!important;box-shadow:none;border:0;backdrop-filter:none}
 .cajaW .mic.on{background:var(--blue)!important}.cajaW .mic.on svg{stroke:#fff}
@@ -292,12 +293,13 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
   <div id="yoLista" style="margin-top:12px"></div>
   <h2>Avisos</h2>
   <div class="list" id="cfg"></div>
-  <p class="hint">De momento los avisos salen arriba al abrir la app si ya ha pasado la hora.</p>
+  <p class="hint">Los avisos llegan al iPhone a la hora (con hasta 30 min de margen). Si respondes antes, ya no llegan. Para corregir una respuesta: Calendario › el día › ✏️.</p>
   <h2>Sincronización</h2>
   <div id="syncBox"></div>
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 4 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -410,7 +412,7 @@ function pintaHoy(){
   $('hoyTxt').textContent=largo(f).replace(/^./,c=>c.toUpperCase());
   $('saludo').textContent=h<6?'A dormir, socio':h<13?'Buenos días, socio':h<20?'Buenas tardes, socio':'Buenas noches, socio';
   const rut=pendiente()[0];
-  if(rut){
+  if(rut&&!(S.cfg.ob&&S.cfg.ob.on&&rut.k!=='rev')){
     const btn=rut.k==='pm'?`<button class="p" data-flow="pm">Completo · 2 min</button><button data-flow="pmBreve">Breve · 3 toques</button>`:rut.k==='rev'?`<button class="p" data-a="rev">Hacer la revisión</button>`:`<button class="p" data-flow="${rut.k}">Empezar</button>`;
     out.push(`<div class="card hero"><div class="big-e">${rut.e}</div><div class="k">Ahora toca</div><p>${esc(rut.t)}</p><div class="act">${btn}</div></div>`);
   }
@@ -423,7 +425,6 @@ function pintaHoy(){
   }
   if(window.ENT&&ENT.enCurso())out.push(`<div class="card"><div class="k">Entreno a medias</div><p>Continúa donde lo dejaste</p><div class="act"><button class="p" data-tab="E">Ir al entreno</button></div></div>`);
   const ins=inspiracion(f);if(ins)out.push(ins);
-  out.push(`<div class="pills"><button data-flow="am">Mañana</button><button data-flow="mid">Media mañana</button><button data-flow="pm">Noche</button><button data-a="rev">Semana</button></div>`);
   if(!S.e.length)out.push(`<p class="hint">Escribe arriba lo primero que tengas en la cabeza.</p>`);
   $('hoy').innerHTML=out.join('');
 }
@@ -494,6 +495,7 @@ function pintaDia(){
   const v=x=>x?`<b>${VAL[x]||''} ${esc(x)}</b>`:'<span class="no">sin dato</span>';
   const ext=[['Ánimo',D.animo],['Levantado',D.levantado],['Mañana',D.manana],['Agua',D.agua],['Mente',D.mente],['A dormir',D.dormir],['Despertador',D.despertar]].filter(x=>x[1]).map(([l,x])=>l+': '+esc(x)).join(' · ');
   $('stats').innerHTML=[['Sueño',D.sueno],['Energía',D.energia],['Día',D.tipo]].map(([l,x])=>`<div><small>${l}</small>${v(x)}</div>`).join('')+`<p class="hint" style="grid-column:1/-1;margin:2px 0">${ext}${D.gracias?'<br>🙏 '+esc(D.gracias):''}${D.reflex?'<br>💭 '+esc(D.reflex.q)+' '+esc(D.reflex.a):''}</p>`;
+  $('stats').insertAdjacentHTML('beforeend',f<=hoy()?`<div class="pills" style="grid-column:1/-1"><button data-flow="am" data-fd="${f}">✏️ Mañana</button><button data-flow="mid" data-fd="${f}">✏️ Media mañana</button><button data-flow="pm" data-fd="${f}">✏️ Noche</button>${f===hoy()||diff(hoy(),f)<=7?'<button data-a="rev">📊 Semana</button>':''}</div>`:'');
   const prog=S.e.filter(e=>e.tipo==='Tarea'&&e.vence===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
   const es=S.e.filter(e=>enDia(e,f)&&!prog.includes(e)).sort((a,b)=>a.creado.localeCompare(b.creado));
   $('lista').innerHTML=(window.ENT?ENT.dia(f):'')+(prog.length?'<div class="sub">Programado</div>'+prog.map(e=>entRow(e)).join(''):'')+(es.length?'<div class="sub">Apuntado</div>'+es.map(e=>entRow(e)).join(''):'')||'<p class="hint">Nada este día.</p>';
@@ -515,12 +517,13 @@ function pintaYo(){
     :`<div class="li">${n==='Quiero hacer'?`<button class="ck${e.hecha?' done':''}" data-qh="${e.id}" aria-label="Hecho"></button>`:''}<div class="tx" data-yo="${e.id}">${esc(limpio(e.texto))}${n==='Me encanta'&&e.ultima?`<small>Última vez: ${hace(e.ultima)} · ${(e.hechos||[]).length} veces</small>`:e.hecha?`<small>Hecho ${hace(e.hechaEn)} 🎉</small>`:''}</div>${n==='Me encanta'?`<button class="rep" data-rep="${e.id}">+1 hoy</button>`:''}</div>`;
   $('yoLista').innerHTML=`<p class="hint" style="margin:0 0 8px">${desc}</p><div class="list">${act.map(row).join('')}<div class="add"><input type="text" id="yoN" placeholder="Añadir a ${em} ${n}…"><button id="yoAdd" data-a="yoAdd">+</button></div></div>${done.length?`<div class="sub">✔️ Hechas</div><div class="list">${done.map(row).join('')}</div>`:''}`;
   const C=S.cfg,lbl={am:['☀️','Rutina de mañana'],mid:['☕','Media mañana'],pm:['🌙','Cierre del día'],rev:['📊','Revisión (domingo)']};
-  $('cfg').innerHTML=Object.keys(lbl).map(k=>`<div class="cfg"><span>${lbl[k][0]} ${lbl[k][1]}</span><span class="row"><input type="time" data-ct="${k}" value="${C[k].t}" aria-label="Hora ${lbl[k][1]}"><button class="sw${C[k].on?' on':''}" data-cs="${k}" aria-label="Activar ${lbl[k][1]}"></button></span></div>`).join('')+`<div class="cfg"><span>🔒 Obligar a responder la rutina al abrir</span><button class="sw${C.ob&&C.ob.on?' on':''}" data-cs="ob" aria-label="Obligar a responder"></button></div>`+`<div class="cfg"><span>🧪 Probar un aviso ahora</span><button class="rep" data-a="probar">Probar</button></div>`;
+  $('cfg').innerHTML=Object.keys(lbl).map(k=>`<div class="cfg"><span>${lbl[k][0]} ${lbl[k][1]}</span><span class="row"><input type="time" data-ct="${k}" value="${C[k].t}" aria-label="Hora ${lbl[k][1]}"><button class="sw${C[k].on?' on':''}" data-cs="${k}" aria-label="Activar ${lbl[k][1]}"></button></span></div>`).join('')+`<div class="cfg"><span>🔔 Notificaciones en este iPhone</span><button class="rep" data-a="push">${S.push&&S.push.sub?'Activadas ✓':'Activar'}</button></div>`+`<div class="cfg"><span>🔒 Obligar a responder la rutina al abrir</span><button class="sw${C.ob&&C.ob.on?' on':''}" data-cs="ob" aria-label="Obligar a responder"></button></div>`+`<div class="cfg"><span>🧪 Probar un aviso ahora</span><button class="rep" data-a="probar">Probar</button></div>`;
 }
 
 /* ---------- Avisos simulados ---------- */
 let banK=null;
 function aviso(force){
+  if(S.push&&S.push.sub&&!force)return;
   if(!$('flow').hidden||!$('rev').hidden||!$('ent').hidden)return;
   const r=pendiente().filter(x=>force||!S.visto['ban'+x.k+hoy()]);
   if(!r.length){if(force)mostrarBan({k:null,e:'🧠',t:'Así se verá un aviso',m:'Ahora mismo no toca ninguna rutina.'});return}
@@ -567,8 +570,18 @@ function resumenDia(){
   l.push(es.length+' cosas apuntadas',hechas.length+' tareas hechas');
   return '<p class="hint">'+l.map(esc).join(' · ')+'</p>'+es.filter(e=>e.tipo!=='Tarea').slice(-5).map(e=>`<div class="card"><div class="k">${EMO[e.tipo]||''} ${esc(e.tipo)}</div><p>${esc(limpio(e.texto))}</p></div>`).join('');
 }
-function abrirFlow(n,i){$('ban').classList.remove('on');F={n,f:(n==='am'||n==='mid')?hoy():diaRut(),i};F.steps=FLOWS[n]();F.i=i;$('flow').hidden=false;pintaFlow()}
+function abrirFlow(n,i,fd){$('ban').classList.remove('on');F={n,f:fd||((n==='am'||n==='mid')?hoy():diaRut()),i};F.steps=FLOWS[n]();F.i=i;$('flow').hidden=false;pintaFlow()}
 function cerrarFlow(){$('flow').hidden=true;$('fClose').hidden=false;F=null;refresh()}
+const VAPID='BEeIYuZKu0Kczm3flb336_S93iKFwF-AcWhnHDlAyfWDi-gxAG9U1zkAz4aghlTpLue36gpY0vMT53cRww5mLG0';
+async function activarPush(){
+  const m=t=>{$('footMsg').textContent=t;flash(t)};
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){m('Ábrela desde el icono de la pantalla de inicio para activar las notificaciones.');return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){m('Sin permiso. Actívalo en Ajustes › Notificaciones › Cerebro.');return}
+  const reg=await navigator.serviceWorker.ready;
+  const k=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-VAPID.length%4)%4)),c=>c.charCodeAt(0));
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+  S.push={sub:sub.toJSON(),en:new Date().toISOString()};save();pintaYo();m('🔔 Notificaciones activadas');
+}
 function forzar(){
   if(!(S.cfg.ob&&S.cfg.ob.on))return false;
   if(!$('flow').hidden||!$('rev').hidden||!$('ent').hidden)return false;
@@ -644,7 +657,8 @@ document.addEventListener('click',ev=>{
   if('cuando' in d){cuando=d.cuando||null;pintaCaja();return}
   if('nt' in d){$('nTf').value=d.nt;pintaNT();return}
   if(d.tag){sel.has(d.tag)?sel.delete(d.tag):sel.add(d.tag);pintaCaja();return}
-  if(d.flow){abrirFlow(d.flow,0);return}
+  if(d.a==='push'){activarPush();return}
+  if(d.flow){abrirFlow(d.flow,0,d.fd||null);return}
   if('fo' in d){responder(d.fo);return}
   if(d.fa==='next'){responder(null,true);return}
   if(d.fa==='skip'){avanzar();return}
@@ -720,5 +734,5 @@ setInterval(()=>{if(!$('vHoy').hidden&&document.activeElement!==$('caja'))pintaH
 </script>
 <script src="ent.js"></script>
 <script src="sync.js"></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})});let rl=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=true;if(document.activeElement&&document.activeElement.id==='caja'&&document.activeElement.value)return;location.reload()})}</script>
 </body></html>
