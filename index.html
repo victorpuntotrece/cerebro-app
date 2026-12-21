@@ -234,12 +234,22 @@ nav button{opacity:.55}nav button.on{background:light-dark(rgba(0,0,0,.05),rgba(
 .card .bars i,.bars i{background:var(--blue);opacity:1}
 #ban .ic{background:var(--blue)}
 .tag{color:var(--blue)}
+
+/* caja protagonista */
+.hoyTop{align-items:center;gap:8px;margin-bottom:4px}.hoyTop .av{width:40px;height:40px}
+.heroT{padding:9vh 6px 18px}
+.cajaW{position:relative}
+#caja{width:100%;font-size:20px;min-height:68px;padding:21px 70px 21px 24px;border-radius:30px;box-shadow:0 2px 6px rgba(0,0,0,.04),0 18px 50px rgba(0,0,0,.09)}
+.cajaW .mic{position:absolute;right:8px;bottom:8px;width:52px;height:52px;background:transparent!important;box-shadow:none;border:0;backdrop-filter:none}
+.cajaW .mic.on{background:var(--blue)!important}.cajaW .mic.on svg{stroke:#fff}
+body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
 <section id="vHoy">
-  <div class="row" style="align-items:flex-start"><button class="av" data-tab="Y" aria-label="Yo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><textarea id="caja" rows="1" placeholder="Apunta o busca…" style="flex:1"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="hint" id="micMsg" hidden></p>
-  <div class="heroT" id="heroT"><h1 id="saludo">Hola</h1><p><span id="hoyTxt"></span> <span id="saveTxt"></span></p></div>
+  <div class="row hoyTop"><span id="hoyTxt" class="hint"></span><span id="saveTxt" class="hint"></span><span style="flex:1"></span><button class="av" data-tab="Y" aria-label="Yo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
+  <div class="heroT" id="heroT"><h1 id="saludo">Hola</h1></div>
+  <div class="cajaW"><textarea id="caja" rows="1" placeholder="Apunta o busca…"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="hint" id="micMsg" hidden></p>
   <div id="extra" hidden>
     <div class="chips" id="tipos"></div>
     <div id="cuandoBox" hidden><div class="chips" id="cuando"></div><div class="row" style="margin-top:8px"><input type="date" id="vF" aria-label="Fecha"><input type="time" id="vH" aria-label="Hora"></div><div class="chips"><button class="chip" id="vImp">⭐ Importante</button></div></div>
@@ -323,7 +333,7 @@ const SUENO=['Fatal','Mal','Regular','Bien','Genial'],ENERGIA=['Hecho polvo','Ba
 const TDIA=['Sobrevivido','Piloto automático','Tranquilo','Bien aprovechado','Memorable'];
 const ANIMO=['Hundido','Bajo','Normal','Bien','Genial'],MANANA=['Tranquila, disfrutada','Normal','Con prisas'];
 const PREGS=['¿Qué has disfrutado hoy?','¿Qué has aprendido hoy?','¿Qué mejorarías de hoy?','¿Has estado presente o en piloto automático?','¿Qué estás posponiendo?'];
-const CFG0={am:{on:true,t:'07:30'},mid:{on:true,t:'11:00'},pm:{on:true,t:'21:30'},rev:{on:true,t:'18:00'}};
+const CFG0={am:{on:true,t:'07:30'},mid:{on:true,t:'11:00'},pm:{on:true,t:'21:30'},rev:{on:true,t:'18:00'},ob:{on:true}};
 
 let S={e:[],d:{},visto:{},rev:{},cfg:CFG0};
 let mem=false;
@@ -360,7 +370,7 @@ function autoGrow(){const c=$('caja');c.style.height='auto';c.style.height=Math.
 function pintaCaja(){
   autoGrow();
   const t=$('caja').value,on=t.trim().length>0;
-  $('extra').hidden=!on;$('hoy').hidden=on;$('heroT').hidden=on;
+  $('extra').hidden=!on;$('hoy').hidden=on;document.body.classList.toggle('escribiendo',on);
   if(!on)return;
   $('tipos').innerHTML=TIPOS.map(x=>`<button class="chip${x===tipo?' on':''}" data-tipo="${x}">${EMO[x]} ${x}</button>`).join('');
   $('cuandoBox').hidden=tipo!=='Tarea';
@@ -505,7 +515,7 @@ function pintaYo(){
     :`<div class="li">${n==='Quiero hacer'?`<button class="ck${e.hecha?' done':''}" data-qh="${e.id}" aria-label="Hecho"></button>`:''}<div class="tx" data-yo="${e.id}">${esc(limpio(e.texto))}${n==='Me encanta'&&e.ultima?`<small>Última vez: ${hace(e.ultima)} · ${(e.hechos||[]).length} veces</small>`:e.hecha?`<small>Hecho ${hace(e.hechaEn)} 🎉</small>`:''}</div>${n==='Me encanta'?`<button class="rep" data-rep="${e.id}">+1 hoy</button>`:''}</div>`;
   $('yoLista').innerHTML=`<p class="hint" style="margin:0 0 8px">${desc}</p><div class="list">${act.map(row).join('')}<div class="add"><input type="text" id="yoN" placeholder="Añadir a ${em} ${n}…"><button id="yoAdd" data-a="yoAdd">+</button></div></div>${done.length?`<div class="sub">✔️ Hechas</div><div class="list">${done.map(row).join('')}</div>`:''}`;
   const C=S.cfg,lbl={am:['☀️','Rutina de mañana'],mid:['☕','Media mañana'],pm:['🌙','Cierre del día'],rev:['📊','Revisión (domingo)']};
-  $('cfg').innerHTML=Object.keys(lbl).map(k=>`<div class="cfg"><span>${lbl[k][0]} ${lbl[k][1]}</span><span class="row"><input type="time" data-ct="${k}" value="${C[k].t}" aria-label="Hora ${lbl[k][1]}"><button class="sw${C[k].on?' on':''}" data-cs="${k}" aria-label="Activar ${lbl[k][1]}"></button></span></div>`).join('')+`<div class="cfg"><span>🧪 Probar un aviso ahora</span><button class="rep" data-a="probar">Probar</button></div>`;
+  $('cfg').innerHTML=Object.keys(lbl).map(k=>`<div class="cfg"><span>${lbl[k][0]} ${lbl[k][1]}</span><span class="row"><input type="time" data-ct="${k}" value="${C[k].t}" aria-label="Hora ${lbl[k][1]}"><button class="sw${C[k].on?' on':''}" data-cs="${k}" aria-label="Activar ${lbl[k][1]}"></button></span></div>`).join('')+`<div class="cfg"><span>🔒 Obligar a responder la rutina al abrir</span><button class="sw${C.ob&&C.ob.on?' on':''}" data-cs="ob" aria-label="Obligar a responder"></button></div>`+`<div class="cfg"><span>🧪 Probar un aviso ahora</span><button class="rep" data-a="probar">Probar</button></div>`;
 }
 
 /* ---------- Avisos simulados ---------- */
@@ -558,7 +568,13 @@ function resumenDia(){
   return '<p class="hint">'+l.map(esc).join(' · ')+'</p>'+es.filter(e=>e.tipo!=='Tarea').slice(-5).map(e=>`<div class="card"><div class="k">${EMO[e.tipo]||''} ${esc(e.tipo)}</div><p>${esc(limpio(e.texto))}</p></div>`).join('');
 }
 function abrirFlow(n,i){$('ban').classList.remove('on');F={n,f:(n==='am'||n==='mid')?hoy():diaRut(),i};F.steps=FLOWS[n]();F.i=i;$('flow').hidden=false;pintaFlow()}
-function cerrarFlow(){$('flow').hidden=true;F=null;refresh()}
+function cerrarFlow(){$('flow').hidden=true;$('fClose').hidden=false;F=null;refresh()}
+function forzar(){
+  if(!(S.cfg.ob&&S.cfg.ob.on))return false;
+  if(!$('flow').hidden||!$('rev').hidden||!$('ent').hidden)return false;
+  const r=pendiente().find(x=>x.k!=='rev');if(!r)return false;
+  abrirFlow(r.k,0);$('fClose').hidden=true;return true;
+}
 function pintaFlow(){
   const st=F.steps[F.i],D=dia(F.f);
   $('fProg').style.width=((F.i+1)/F.steps.length*100)+'%';
@@ -693,6 +709,9 @@ $('mic').addEventListener('click',()=>{
   rec.onend=()=>{dicOn=false;$('mic').classList.remove('on');$('micMsg').hidden=true};
   try{rec.start()}catch(x){msg('No se pudo usar el micrófono.')}
 });
+$('caja').addEventListener('focus',()=>{if(forzar())$('caja').blur()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(forzar,300)});
+setTimeout(forzar,500);
 if(mem)$('saveTxt').textContent='⚠️ este navegador no guarda';
 pintaHoy();
 setTimeout(()=>aviso(false),900);
