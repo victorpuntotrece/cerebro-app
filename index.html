@@ -329,6 +329,7 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
   <div class="top"><span>Perfil y ajustes</span><span></span></div>
   <h1 id="perT">Perfil</h1>
   <div class="list"><div class="cfg"><span>Tu nombre</span><input type="text" id="nombre" placeholder="Nombre" style="max-width:170px;padding:8px 14px"></div></div>
+  <div class="sub">Hábitos de cada día</div><div class="list" id="habL"></div>
   <h2>Avisos</h2>
   <div class="list" id="cfg"></div>
   <p class="hint">Los avisos llegan al iPhone a la hora (con hasta 30 min de margen). Si respondes antes, ya no llegan. Para corregir una respuesta: Calendario › el día › ✏️.</p>
@@ -337,7 +338,7 @@ input[type=password]{font:inherit;padding:14px 18px;border:.5px solid light-dark
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 10 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 11 · 21 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -382,6 +383,8 @@ try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(
 S.rev=S.rev||{};S.cfg=Object.assign(JSON.parse(JSON.stringify(CFG0)),S.cfg||{});
 const save=(remoto)=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){$('saveTxt').textContent='⚠️ no se guarda'}if(!remoto&&window.SYNC)SYNC.marcar()};
 const dia=f=>S.d[f]||(S.d[f]={});
+const habDe=f=>{const w=new Date(f+'T12:00').getDay();return (S.hab||[]).filter(h=>!h.dias||!h.dias.length||h.dias.includes(w))};
+const habHecho=(f,id)=>!!((S.d[f]||{}).hab||{})[id];
 const byId=id=>S.e.find(e=>e.id===id);
 
 let tipo='Nota',cuando=null,imp=false,sel=new Set(),diaVer=hoy(),mesVer=hoy().slice(0,7),editId=null,confirmDel=false,lista='Quiero hacer',yoEdit=null;
@@ -467,6 +470,7 @@ function pintaHoy(){
   out.push(`<h2>Hoy <button class="hint" data-tab="T" style="min-height:30px">Todas (${pend.length}) ›</button></h2>`);
   const filas=[],evH0=evDe(f),evEnt=evH0.find(e=>e.ent);
   evH0.filter(e=>!e.ent||!tc||tc.hecho).forEach(e=>filas.push(`<div class="li"><span class="ck" style="border:0;display:flex;align-items:center;justify-content:center">🗓️</span><div class="tx">${esc(e.t)}<small>${evH(e)}</small></div></div>`));
+  habDe(f).forEach(h=>{const ok=habHecho(f,h.id);filas.push(`<div class="li${ok?' hecha':''}"><button class="ck${ok?' done':''}" data-hab="${h.id}" aria-label="${ok?'Hecho':'Pendiente'}"></button><div class="tx">${esc(h.t)}<small>Hábito${h.dias&&h.dias.length?' · '+h.dias.map(x=>'DLMXJVS'[x]).join(' '):' · cada día'}</small></div></div>`)});
   if(tc&&!tc.hecho&&tc.sem<tc.obj)filas.push(`<div class="li"><span class="ck" style="border:0;display:flex;align-items:center;justify-content:center">🧗</span><div class="tx">${esc(tc.nombre)}<small>${evEnt?evH(evEnt)+' · ':''}Entreno · ${tc.sem} de ${tc.obj} esta semana</small></div><button class="rep" data-tab="E">Ir</button></div>`);
   plan.slice(0,Math.max(6,anc.length)).forEach(e=>filas.push(tareaRow(e,'h')));
   out.push(filas.length?`<div class="list">${filas.join('')}</div>`:'<p class="hint">Nada programado para hoy. 🙌</p>');
@@ -560,7 +564,8 @@ function entRow(e,conFecha){
 
 /* ---------- Yo ---------- */
 function pintaYo(){
-  $('perT').textContent=S.cfg.nombre||'Perfil';if(document.activeElement!==$('nombre'))$('nombre').value=S.cfg.nombre||'';
+  $('perT').textContent=S.cfg.nombre||'Perfil';
+  $('habL').innerHTML=(S.hab||[]).map(h=>`<div class="li"><div class="tx">${esc(h.t)}<small>${h.dias&&h.dias.length?h.dias.map(x=>['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][x]).join(', '):'Cada día'}</small></div><button class="rep" data-habx="${h.id}" aria-label="Quitar">✕</button></div>`).join('')+`<div class="add"><input type="text" id="habT" placeholder="Nuevo hábito (batido, estirar…)"><button data-habn="1">+</button></div><div class="chips" style="padding:0 14px 10px"><span class="hint" style="align-self:center">Solo:</span>${[1,2,3,4,5,6,0].map(x=>`<button class="chip" data-habd="${x}">${'DLMXJVS'[x]}</button>`).join('')}</div><p class="hint" style="padding:0 14px 10px">Sin días marcados = cada día.</p>`;if(document.activeElement!==$('nombre'))$('nombre').value=S.cfg.nombre||'';
   [...$('pSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.pv===pv));$('pDatos').hidden=pv!=='datos';$('pListas').hidden=pv!=='listas';$('pDinero').hidden=pv!=='dinero';if(pv==='dinero'&&window.DIN)DIN.pinta();
   if(pv==='datos')pintaDash();
   $('seg').innerHTML=LISTAS.map(([n,em])=>`<button class="${n===lista?'on':''}" data-lista="${n}">${em} ${n} <span class="hint">${S.e.filter(e=>e.tipo===n&&!e.hecha).length}</span></button>`).join('');
@@ -777,6 +782,10 @@ document.addEventListener('click',ev=>{
   const dv=ev.target.closest('[data-dv]');if(dv&&$('dCap')){$('dCap').textContent=dv.dataset.dv;return}
   const b=ev.target.closest('button,[data-edit],[data-yo]');if(!b||b.closest('#ban'))return;const d=b.dataset;
   if(d.tab){tab(d.tab);return}
+  if(d.hab){const f=hoy(),x=dia(f);x.hab=x.hab||{};if(x.hab[d.hab])delete x.hab[d.hab];else{x.hab[d.hab]=true;flash('✓ Hecho')}save();pintaHoy();return}
+  if(d.habx){S.hab=(S.hab||[]).filter(h=>h.id!==d.habx);save();pintaYo();pintaHoy();return}
+  if(d.habn){const t=$('habT').value.trim();if(!t)return;S.hab=S.hab||[];S.hab.push({id:Date.now().toString(36),t,dias:[...document.querySelectorAll('[data-habd].on')].map(b=>+b.dataset.habd)});save();pintaYo();pintaHoy();return}
+  if(d.habd!=null){b.classList.toggle('on');return}
   if(d.tipo){tipo=d.tipo;if(tipo!=='Tarea')cuando=null;pintaCaja();return}
   if('cuando' in d){cuando=d.cuando||null;pintaCaja();return}
   if('nt' in d){$('nTf').value=d.nt;pintaNT();return}
