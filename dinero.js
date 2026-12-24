@@ -108,5 +108,5 @@ document.addEventListener('click',async ev=>{
   if(d.dinok){const x=M.deudas.find(y=>y.id===d.dinok);x.saldada=!x.saldada;x.saldadaEn=x.saldada?A.hoy():null;await guardar();if(x.saldada)A.flash('🤝 Saldada');return pinta()}
 });
 document.addEventListener('change',async ev=>{const pr=ev.target.dataset&&ev.target.dataset.dinpr;if(pr&&M){const v=parseFloat(String(ev.target.value).replace(',','.'));if(isNaN(v))delete M.presu[pr];else M.presu[pr]=v;await guardar();return pinta()}if(ev.target.id==='dS'&&M){const v=num('dS');if(v==null)delete M.sueldos[mes];else M.sueldos[mes]=v;await guardar();pinta()}});
-window.DIN={pinta,abierto:()=>!!M,cifrado:cif};
+window.DIN={pinta,abierto:()=>!!M,cifrado:cif,resumen:()=>{if(!cargarPlano())return null;const m=A.hoy().slice(0,7),s=sueldoDe(m),tf=fijosDe(m).reduce((a,f)=>a+ +f.cant,0),tv=gastosDe(m).reduce((a,g)=>a+ +g.cant,0);return s==null?null:{queda:eur(s-tf-tv),neg:s-tf-tv<0}}};
 })();
