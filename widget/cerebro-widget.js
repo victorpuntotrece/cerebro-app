@@ -1,6 +1,6 @@
 // Segundo cerebro · widget para Scriptable
 // Pantalla de bloqueo: rectangular (lo siguiente que toca), en línea (encima de la hora) y circular (cuántas quedan).
-// Pantalla de inicio: mediano (el hueco de Calendar + Recordatorios), grande y pequeño.
+// Pantalla de inicio: mediano (lo próximo con su hora y el resto de hoy), grande y pequeño.
 // La primera vez, ejecútalo dentro de Scriptable: te pide la clave de GitHub y la guarda en el llavero del iPhone.
 const REPO = 'victorpuntotrece/cerebro-datos';
 const APP = 'webapp://victorpuntotrece.github.io/cerebro-app/'; // abre la app instalada; con https:// abriría Safari, que no tiene tus datos
@@ -12,7 +12,7 @@ const parse = f => { const [y, m, d] = f.split('-').map(Number); return new Date
 const addD = (f, n) => { const d = parse(f); d.setDate(d.getDate() + n); return ymd(d); };
 const now = new Date(), hoy = ymd(now), ahora = pad(now.getHours()) + ':' + pad(now.getMinutes());
 const DIAS = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
-const fam = config.widgetFamily || 'accessoryRectangular';
+const fam = config.widgetFamily || 'medium';
 const bloqueo = fam.startsWith('accessory');
 
 // ---- datos: GitHub y, si falla, la última copia guardada en el móvil ----
@@ -81,12 +81,14 @@ function loDeHoy() {
   const filas = [...con.sort((a, b) => a.h.localeCompare(b.h)), ...sin];
   return [...filas.filter(f => !f.pasado), ...filas.filter(f => f.pasado)];
 }
-function loProximo() { // con el día limpio: lo primero que venga en los próximos 7 días
-  for (let n = 1; n <= 7; n++) {
-    const f = addD(hoy, n), L = [...evDe(f).map(e => ({ h: e.ini || '', t: e.t })), ...(S.e || []).filter(e => e.tipo === 'Tarea' && !e.hecha && e.vence === f).map(e => ({ h: e.hora || '', t: limpia(e.texto) }))];
-    if (L.length) { const x = L.sort((a, b) => (a.h || '99').localeCompare(b.h || '99'))[0], d = DIAS[parse(f).getDay()]; return (n === 1 ? 'Mañana' : d[0] + d.slice(1, 3).toLowerCase()) + (x.h ? ' ' + x.h : '') + ' ' + x.t; }
+function proximos(max) { // lo que viene en los próximos 7 días, por orden
+  const out = [];
+  for (let n = 1; n <= 7 && out.length < max; n++) {
+    const f = addD(hoy, n), d = DIAS[parse(f).getDay()], dia = n === 1 ? 'Mañana' : d[0] + d.slice(1, 3).toLowerCase();
+    [...evDe(f).map(e => ({ h: e.ini || '', t: e.t })), ...(S.e || []).filter(e => e.tipo === 'Tarea' && !e.hecha && e.vence === f).map(e => ({ h: e.hora || '', t: limpia(e.texto) }))]
+      .sort((a, b) => (a.h || '99').localeCompare(b.h || '99')).forEach(x => out.push({ cuando: dia + (x.h ? ' ' + x.h : ''), t: x.t }));
   }
-  return '';
+  return out.slice(0, max);
 }
 const filas = S ? loDeHoy() : [];
 const porHacer = filas.filter(f => !f.pasado), pend = porHacer.length;
@@ -152,7 +154,7 @@ function pintaBloqueo() {
   }
   const lin = (t, b) => { const x = W.addText(t); x.font = b ? Font.semiboldSystemFont(15) : Font.systemFont(14); x.lineLimit = 1; };
   if (aviso) { lin('Cerebro', true); lin(aviso); }
-  else if (!pend) { const p = loProximo(); lin('Hoy, todo hecho ✓', true); if (p) lin(p); }
+  else if (!pend) { lin('Hoy, todo hecho ✓', true); proximos(1).forEach(p => lin(p.cuando + ' ' + p.t)); }
   else {
     lin(corto(porHacer[0]), true);
     porHacer.slice(1, pend > 3 ? 2 : 3).forEach(f => lin(corto(f)));
@@ -174,22 +176,34 @@ else if (fam === 'small') {
   W.addSpacer(); if (filas[0]) fila(W, filas[0], 12);
 }
 else if (fam === 'medium') {
-  W.setPadding(14, 14, 14, 16);
+  // izquierda, con el degradado de la app: lo próximo con su hora (o cuántas cosas quedan). Derecha: el resto de hoy.
+  W.setPadding(10, 10, 10, 16);
   const row = W.addStack(); row.spacing = 14;
-  // columna izquierda: fecha, pendientes, entreno y ocio
-  const L = row.addStack(); L.layoutVertically(); L.size = new Size(96, 0);
-  txt(L, DIAS[w], Font.semiboldSystemFont(11), RED);
-  txt(L, now.getDate(), Font.lightSystemFont(36), INK);
-  txt(L, pend ? pend + (pend === 1 ? ' pendiente' : ' pendientes') : 'Todo al día', Font.semiboldSystemFont(12), pend ? BLUE : GREEN, 1);
+  const sigue = porHacer.find(f => f.h), resto = porHacer.filter(f => f !== sigue);
+  const L = row.addStack(); L.layoutVertically(); L.size = new Size(118, 0); L.setPadding(12, 13, 12, 10); L.cornerRadius = 18;
+  const g = new LinearGradient(); g.colors = [new Color('#2b2bd9'), new Color('#7b2ff2')]; g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1); L.backgroundGradient = g;
+  const BL = new Color('#ffffff'), BL2 = new Color('#ffffff', 0.85);
+  txt(L, DIAS[w].slice(0, 3) + ' ' + now.getDate(), Font.semiboldSystemFont(12), BL2, 1);
   L.addSpacer();
-  if (ent) txt(L, ent.hoyHecho ? '🧗 Hecho ✓' : '🧗 ' + ent.nombre + ' · ' + ent.sem + '/' + ent.obj, Font.systemFont(11), ent.hoyHecho ? GREEN : MUT, 1);
-  if (din && din.pres != null) txt(L, '💶 Ocio ' + eur(din.pres - din.ocio), Font.systemFont(11), din.ocio > din.pres ? RED : MUT, 1);
-  // columna derecha: lo de hoy
-  const R = row.addStack(); R.layoutVertically(); R.spacing = 8;
-  const max = 4, ls = filas.length > max ? filas.slice(0, max - 1) : filas;
-  ls.forEach(f => fila(R, f, 14));
-  if (filas.length > max) txt(R, '+' + (filas.length - max + 1) + ' más en la app', Font.systemFont(12), MUT);
-  if (!filas.length) txt(R, 'Nada urgente hoy 🙌', Font.mediumSystemFont(14), MUT);
+  if (sigue) { txt(L, sigue.h, Font.boldSystemFont(30), BL, 1); const t = txt(L, sigue.t.replace(' · ', '\n'), Font.semiboldSystemFont(14), BL, 2); t.minimumScaleFactor = 0.85; }
+  else { txt(L, pend || '✓', Font.boldSystemFont(34), BL, 1); txt(L, pend ? (pend === 1 ? 'cosa por hacer' : 'cosas por hacer') : 'Todo hecho', Font.semiboldSystemFont(14), BL, 2); }
+  const ancho = L.addStack(); ancho.addSpacer(); // estira la caja a lo ancho
+  const R = row.addStack(); R.layoutVertically(); R.spacing = 7; R.setPadding(8, 0, 4, 0);
+  const max = 4, ls = resto.length > max ? resto.slice(0, max - 1) : resto;
+  txt(R, err ? 'Sin actualizar' : sigue && resto.length ? 'Y además hoy' : 'Hoy', Font.semiboldSystemFont(12), MUT, 1);
+  ls.forEach(f => { // icono en una caja fija para que los textos queden alineados
+    const r = R.addStack(); r.centerAlignContent(); r.spacing = 6;
+    const c = r.addStack(); c.size = new Size(16, 18); c.centerAlignContent(); txt(c, f.ic, Font.semiboldSystemFont(14), f.rojo ? RED : BLUE, 1);
+    txt(r, (f.h ? f.h + ' ' : '') + f.t, Font.mediumSystemFont(15), f.pasado ? MUT : INK, 1);
+  });
+  if (resto.length > max) txt(R, '+' + (resto.length - max + 1) + ' más', Font.systemFont(13), MUT);
+  if (!resto.length) txt(R, sigue ? 'Nada más por hoy' : 'Nada pendiente', Font.mediumSystemFont(15), INK, 1);
+  // si sobra sitio, lo que viene los próximos días
+  const libre = max - Math.max(1, ls.length) - 1, prox = libre > 0 ? proximos(libre) : [];
+  if (prox.length) {
+    txt(R, 'Próximos días', Font.semiboldSystemFont(12), MUT, 1);
+    prox.forEach(p => { const r = R.addStack(); r.spacing = 6; txt(r, p.cuando, Font.semiboldSystemFont(13), BLUE, 1); txt(r, p.t, Font.systemFont(13), INK, 1); });
+  }
   R.addSpacer();
 }
 else {
@@ -221,7 +235,7 @@ else {
       [[din.pres ? 'te quedan de ' + eur(din.pres) : 'gastado'], ['Huchas ' + eur(din.tot), BLUE]].concat(din.debes || din.tedeben ? [[(din.tedeben ? 'Te deben ' + eur(din.tedeben) : '') + (din.debes && din.tedeben ? ' · ' : '') + (din.debes ? 'Debes ' + eur(din.debes) : '')]] : []));
   }
 }
-if (err && S && !bloqueo) { W.addSpacer(2); const e = W.addText('sin actualizar'); e.font = Font.systemFont(9); e.textColor = MUT; }
+if (err && S && !bloqueo && fam !== 'medium') { W.addSpacer(2); const e = W.addText('sin actualizar'); e.font = Font.systemFont(9); e.textColor = MUT; }
 
-if (config.runsInWidget) Script.setWidget(W); else await W.presentAccessoryRectangular();
+if (config.runsInWidget) Script.setWidget(W); else await W.presentMedium();
 Script.complete();
