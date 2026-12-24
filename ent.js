@@ -72,8 +72,9 @@ function sugerencias(dia){
 
 /* ---------- Pantalla del módulo ---------- */
 function pinta(){
-  E();const segs=[['hoy','Hoy'],['rut','Rutinas'],['evo','Evolución'],['obj','Objetivos'],['his','Histórico']];
+  E();const segs=[['hoy','Hoy'],['rut','Rutinas'],['evo','Evolución'],['obj','Objetivos'],['his','Histórico'],['calc','🧠 Cálculo']];
   $('entSeg').innerHTML=segs.map(([k,l])=>`<button class="${vista===k?'on':''}" data-ev="${k}">${l}</button>`).join('');
+  const pc=$('pCalc');if(pc)pc.hidden=vista!=='calc';if(vista==='calc'){$('entBody').innerHTML='';if(window.CALC)CALC.pinta();return}
   $('entBody').innerHTML={hoy:vHoy,rut:vRut,evo:vEvo,obj:vObj,his:vHis}[vista]();
 }
 function vHoy(){
