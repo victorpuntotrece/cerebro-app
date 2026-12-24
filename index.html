@@ -395,7 +395,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 37 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 38 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -429,7 +429,7 @@ const EMO={'Evento':'🗓️','Nota':'📝','Tarea':'✅','Aprendizaje':'💡','
 const LISTAS=[['Quiero hacer','✨','Cosas que te gustaría hacer. No son tareas: sin fecha ni prisa.'],['Me encanta','❤️','Para repetirlas más. Marca cuándo lo haces.'],['Me fascina','🤩','Lo que te despierta curiosidad.'],['No soporto','😤','Identificadas para esquivarlas.'],['Me altera','🌩️','Lo que te quita la calma y qué haces al respecto.']];
 const VAL={Fatal:'😫',Mal:'😕',Regular:'😐',Bien:'🙂',Genial:'😄','Hecho polvo':'🪫',Baja:'😴',Normal:'🙂',Buena:'⚡','De puta madre':'🚀',Sobrevivido:'🫠','Piloto automático':'🤖',Tranquilo:'😌','Bien aprovechado':'💪',Memorable:'🌟',Hundido:'😞',Bajo:'😕','Tranquila, disfrutada':'☕','Con prisas':'🏃','Sí, bastante':'💧',Poco:'🥤',Nada:'🏜️','Aquí, en lo que hago':'🎯','En otra parte':'💭','En el móvil':'📱'};
 const lab=v=>(VAL[v]?VAL[v]+'  ':'')+v;
-const ACOSTAR=['Antes de las 23','23 a 24','0 a 1','Más tarde'],ANTES=['Móvil o vídeos','Tele o serie','Leer','Nada, directo'],CABEZA=['Tranquila','Activa'];
+const ACOSTAR=['Antes de las 23','23 a 24','0 a 1','Más tarde'],ANTES=['Móvil o vídeos','Tele o serie','Leer','Nada, directo'],CABEZA=['Tranquila','Algo activa','Activa'];
 const SUENO=['Fatal','Mal','Regular','Bien','Genial'],ENERGIA=['Hecho polvo','Baja','Normal','Buena','De puta madre'];
 const TDIA=['Sobrevivido','Piloto automático','Tranquilo','Bien aprovechado','Memorable'];
 const ANIMO=['Hundido','Bajo','Normal','Bien','Genial'],MANANA=['Tranquila, disfrutada','Normal','Con prisas'];
@@ -545,7 +545,7 @@ function causaSueno(){
   const ds=Array.from({length:30},(_,i)=>S.d[addD(hoy(),-i)]).filter(D=>D&&D.sueno&&(D.antes||D.acostar||D.cabeza));
   if(ds.length<3)return '<p class="hint">Cuando lleves unos días contestando a qué hora te acuestas y qué haces antes, aquí te diré qué te jode el sueño.</p>';
   const m=(k,v)=>{const x=ds.filter(D=>D[k]===v);return x.length?{v,n:x.length,m:x.reduce((a,D)=>a+SUENO.indexOf(D.sueno)+1,0)/x.length}:null};
-  const L=[...ANTES.map(v=>m('antes',v)),...ACOSTAR.map(v=>m('acostar',v)),...CABEZA.map(v=>m('cabeza','Activa'===v?v:v))].filter(Boolean).filter(x=>x.n>=2).sort((a,b)=>a.m-b.m);
+  const L=[...ANTES.map(v=>m('antes',v)),...ACOSTAR.map(v=>m('acostar',v)),...CABEZA.map(v=>m('cabeza',v))].filter(Boolean).filter(x=>x.n>=2).sort((a,b)=>a.m-b.m);
   if(L.length<2)return '';
   const peor=L[0],mejor=L[L.length-1];
   return `<p style="margin:6px 0 0">Duermes peor con <b>${esc(peor.v.toLowerCase())}</b> (${peor.m.toFixed(1)}/5) y mejor con <b>${esc(mejor.v.toLowerCase())}</b> (${mejor.m.toFixed(1)}/5).</p>`;
