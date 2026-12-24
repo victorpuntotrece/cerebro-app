@@ -323,6 +323,10 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
 .cal button.fest{color:#d70015;font-weight:700}.svD.fest .svT b{color:#d70015}.festN{font-weight:500;font-size:13px;text-transform:none}
 .lug{color:var(--blue);text-decoration:none}
 .agR[data-agsel]{cursor:pointer;border-radius:12px}.agR.sel{background:light-dark(rgba(0,113,227,.08),rgba(10,132,255,.16))}.agEd{margin:-4px 0 12px}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:150px;padding:16px;border-radius:22px;background:light-dark(rgba(255,255,255,.75),rgba(44,44,46,.75));border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));-webkit-user-select:none;user-select:none}
+.lcard .lE{font-size:28px}.lcard b{font-size:34px;font-weight:700;line-height:1.1;margin-top:6px}.lcard .lN{font-size:15px;font-weight:600}.lcard small{font-size:13px;color:var(--mut);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lcard:active{transform:scale(.98)}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -388,7 +392,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 34 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 35 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -441,7 +445,7 @@ const intInfo=(h,f)=>{const x=Math.round((parse(f)-parse(h.desde))/864e5)+1;let 
 const habHecho=(f,id)=>!!((S.d[f]||{}).hab||{})[id];
 const byId=id=>S.e.find(e=>e.id===id);
 
-let tipo='Nota',cuando=null,imp=false,sel=new Set(),diaVer=hoy(),mesVer=hoy().slice(0,7),editId=null,confirmDel=false,lista='Quiero hacer',yoEdit=null;
+let tipo='Nota',cuando=null,imp=false,sel=new Set(),diaVer=hoy(),mesVer=hoy().slice(0,7),editId=null,confirmDel=false,lista=null,yoEdit=null;
 
 const tagsDe=t=>[...String(t).matchAll(/#([\p{L}\p{N}_-]+)/gu)].map(m=>norm(m[1]));
 const limpio=t=>String(t).replace(/#[\p{L}\p{N}_-]+/gu,'').replace(/\s{2,}/g,' ').trim()||t;
@@ -743,14 +747,17 @@ function pintaYo(){
   $('habL').innerHTML=(S.hab||[]).map(h=>`<div class="li"><div class="tx">${esc(h.t)}<small>${h.n?`💭 Interiorizar ${h.n} días desde el ${parse(h.desde).getDate()}/${parse(h.desde).getMonth()+1}`:h.dias&&h.dias.length?h.dias.map(x=>['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][x]).join(', '):'Cada día'}</small></div><button class="rep" data-habx="${h.id}" aria-label="Quitar">✕</button></div>`).join('')+`<div class="add"><input type="text" id="habT" placeholder="Nuevo hábito (batido, estirar…)"><button data-habn="1">+</button></div><div class="chips" style="padding:0 14px 10px"><span class="hint" style="align-self:center">Solo:</span>${[1,2,3,4,5,6,0].map(x=>`<button class="chip" data-habd="${x}">${'DLMXJVS'[x]}</button>`).join('')}</div><p class="hint" style="padding:0 14px 10px">Sin días marcados = cada día.</p><div class="sub">💭 Interiorizar algo (30 días seguidos)</div><div class="list"><div class="add"><input type="text" id="intT" placeholder="Frase que quieres meterte en la cabeza"><button data-intn="1">+</button></div></div><p class="hint" style="padding:0 14px 10px">Te sale cada día en Hoy durante 30 días. Léela, repítela y márcala. Si fallas un día, la racha vuelve a cero.</p>`;if(document.activeElement!==$('nombre'))$('nombre').value=S.cfg.nombre||'';
   [...$('pSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.pv===pv));$('pDatos').hidden=pv!=='datos';$('pListas').hidden=pv!=='listas';$('pDinero').hidden=pv!=='dinero';$('pCalc').hidden=pv!=='calc';if(pv==='calc'&&window.CALC)CALC.pinta();if(pv==='dinero'&&window.DIN)DIN.pinta();
   if(pv==='datos')pintaDash();
-  $('seg').innerHTML=LISTAS.map(([n,em])=>`<button class="${n===lista?'on':''}" data-lista="${n}">${em} ${n} <span class="hint">${S.e.filter(e=>e.tipo===n&&!e.hecha).length}</span></button>`).join('');
+  if(!lista){$('seg').innerHTML='';$('yoLista').innerHTML=`<div class="lgrid">${LISTAS.map(([n,em,desc])=>{const it=S.e.filter(e=>e.tipo===n&&!e.hecha),u=it.slice().sort((a,b)=>b.creado.localeCompare(a.creado))[0];return `<button class="lcard" data-lista="${n}"><span class="lE">${em}</span><b>${it.length}</b><span class="lN">${n}</span><small>${u?esc(limpio(u.texto)):'Vacía'}</small></button>`}).join('')}</div>`}
+  else{
   const [n,em,desc]=LISTAS.find(l=>l[0]===lista);
+  $('seg').innerHTML=`<button data-listaback="1">‹ Listas</button><h2 style="margin:0;align-self:center;font-size:20px">${em} ${n}</h2>`;
   const it=S.e.filter(e=>e.tipo===n);
   const act=it.filter(e=>!e.hecha).sort((a,b)=>n==='Me encanta'?(a.ultima||'').localeCompare(b.ultima||''):a.creado.localeCompare(b.creado));
   const done=it.filter(e=>e.hecha);
   const row=e=>yoEdit===e.id?`<div class="li" style="display:block"><textarea id="yoT">${esc(e.texto)}</textarea><div class="act"><button class="p" data-a="yoOk">Guardar</button><button data-a="yoNo">Cancelar</button><button class="danger" data-a="yoDel">${confirmDel?'¿Seguro?':'Borrar'}</button></div></div>`
     :`<div class="li">${n==='Quiero hacer'?`<button class="ck${e.hecha?' done':''}" data-qh="${e.id}" aria-label="Hecho"></button>`:''}<div class="tx" data-yo="${e.id}">${esc(limpio(e.texto))}${n==='Me encanta'&&e.ultima?`<small>Última vez: ${hace(e.ultima)} · ${(e.hechos||[]).length} veces</small>`:e.hecha?`<small>Hecho ${hace(e.hechaEn)} 🎉</small>`:''}</div>${n==='Me encanta'?`<button class="rep" data-rep="${e.id}">+1 hoy</button>`:''}</div>`;
   $('yoLista').innerHTML=`<p class="hint" style="margin:0 0 8px">${desc}</p><div class="list">${act.map(row).join('')}<div class="add"><input type="text" id="yoN" placeholder="Añadir a ${em} ${n}…"><button id="yoAdd" data-a="yoAdd">+</button></div></div>${done.length?`<div class="sub">✔️ Hechas</div><div class="list">${done.map(row).join('')}</div>`:''}`;
+  }
   const C=S.cfg,lbl={am:['☀️','Rutina de mañana'],mid:['☕','Media mañana'],pm:['🌙','Cierre del día'],rev:['📊','Revisión (domingo)']};
   $('cfg').innerHTML=Object.keys(lbl).map(k=>`<div class="cfg"><span>${lbl[k][0]} ${lbl[k][1]}</span><span class="row"><input type="time" data-ct="${k}" value="${C[k].t}" aria-label="Hora ${lbl[k][1]}"><button class="sw${C[k].on?' on':''}" data-cs="${k}" aria-label="Activar ${lbl[k][1]}"></button></span></div>`).join('')+`<div class="cfg"><span>🔔 Notificaciones en este iPhone</span><button class="rep" data-a="push">${S.push&&S.push.sub?'Activadas ✓':'Activar'}</button></div>`+`<div class="cfg"><span>🔒 Obligar a responder la rutina al abrir</span><button class="sw${C.ob&&C.ob.on?' on':''}" data-cs="ob" aria-label="Obligar a responder"></button></div>`+`<div class="cfg"><span>🧪 Probar un aviso ahora</span><button class="rep" data-a="probar">Probar</button></div>`;
 }
@@ -1015,6 +1022,7 @@ document.addEventListener('click',ev=>{
   if(d.rep){const e=byId(d.rep);e.hechos=[...new Set([...(e.hechos||[]),hoy()])];e.ultima=hoy();save();refresh();flash('❤️ Apuntado: hoy lo has hecho');return}
   if(d.plan){const e=byId(d.plan);nueva('Tarea',limpio(e.texto),{vence:null,hecha:false,desde:e.id});save();refresh();flash('✅ Creada como tarea');return}
   if(d.qh){const e=byId(d.qh);e.hecha=!e.hecha;if(e.hecha)e.hechaEn=hoy();else delete e.hechaEn;save();refresh();if(e.hecha)flash('🎉 Uno menos de la lista');return}
+  if(d.listaback){lista=null;yoEdit=null;pintaYo();return}
   if(d.lista){lista=d.lista;yoEdit=null;pintaYo();return}
   if(d.yo){yoEdit=d.yo;confirmDel=false;pintaYo();return}
   if(d.cs){S.cfg[d.cs].on=!S.cfg[d.cs].on;save();pintaYo();return}
