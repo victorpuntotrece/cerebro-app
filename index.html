@@ -407,7 +407,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 43 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 44 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -964,7 +964,7 @@ const evDe=f=>{const w=parse(f).getDay();return (S.ev||[]).map(evMod(f)).filter(
 const evH=e=>e.ini?(e.ini+(e.fin?'–'+e.fin:'')):'Todo el día';
 let evForm=null;
 let evEd=null;
-const AVO=[['7d','1 semana antes'],['3d','3 días antes'],['1d','El día antes (20:00)'],['0d8','El mismo día (8:00)'],['1h','1 h antes']];
+const AVO=[['7d','1 semana antes'],['3d','3 días antes'],['1d','El día antes (20:00)'],['0d8','El mismo día (8:00)'],['1h','Antes (1-2 h)']];
 const avChips=(sel,attr)=>`<div class="hint" style="margin-top:8px">🔔 Avisarme</div><div class="chips">${AVO.map(([k,l])=>`<button class="chip${(sel||[]).includes(k)?' on':''}" ${attr}="${k}">${l}</button>`).join('')}</div><p class="hint" style="margin:2px 0 0">Los avisos salen una vez por hora, así que pueden llegar hasta una hora tarde.</p>`;
 function formEv(f){const x=evForm;return `<div class="card ed"><input type="text" id="evT" placeholder="Qué (ej. Escalada)" value="${esc(x.t||'')}" style="width:100%;border-radius:14px;background:var(--soft)">
  <div class="row" style="margin-top:8px"><label class="hint" style="flex:1">Empieza<input type="time" id="evI" value="${esc(x.ini||'')}" style="width:100%"></label><label class="hint" style="flex:1">Acaba<input type="time" id="evF" value="${esc(x.fin||'')}" style="width:100%"></label></div>
