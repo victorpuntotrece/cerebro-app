@@ -1,5 +1,5 @@
 /* 13, el cachorro de la portada (tamagotchi). Sus avisos: bloque «13» de scripts/avisos.mjs en cerebro-datos.
-   Para quitarlo: este archivo, la carpeta perro/, el bloque #heroT de index.html, la lista de sw.js y ese bloque de avisos.
+   Para quitarlo: este archivo, casa.js, fuente/, la carpeta perro/, el bloque #heroT de index.html, la lista de sw.js y ese bloque de avisos.
    S.perro = {nac, com, dia, n, noche, hora, tarde, ok}
    - Entrar en la app es darle de comer (una comida por hora como mucho).
    - De 21:00 a 5:00 hay que acostarlo. Si no, o si es pasada la medianoche, al día siguiente está malo.
@@ -15,11 +15,20 @@ const malo=()=>{const p=P(),ayer=addD(nocheDe(),-1);if(p.nac>ayer)return false;
   const bien=(p.noche===ayer||p.noche===nocheDe())&&!(p.tarde===ayer);return !bien&&(p.ok!==nocheDe())};
 const comidas=()=>P().dia===hoy()?P().n||0:0;
 let pose='',extra=null,tm=0,tt=0;
-// Con «reducir movimiento» activado en el iPhone se queda en foto fija
-const quieto=matchMedia('(prefers-reduced-motion:reduce)'),foto=x=>`perro/${x}${quieto.matches?'':'-a'}.webp`;
-['bien','contento','comiendo','malo','dormido'].forEach(x=>{new Image().src=foto(x)});
+/* Dibujo: la casa en 3D (casa.js, fuente en fuente/casa.src.js). Para volver a las fotos animadas: CASA3D=false.
+   Si el móvil no puede con el 3D, o tiene «reducir movimiento», salen las fotos solas. */
+const CASA3D=true,quieto=matchMedia('(prefers-reduced-motion:reduce)'),foto=x=>`perro/${x}${quieto.matches?'':'-a'}.webp`;
+let modo='';
+function fotos(){modo='foto';$('perro').classList.add('foto');ponFoto(pose||'bien')}
+function ponFoto(x){const i=$('perroI');i.src=foto(x);i.classList.remove('sale');void i.offsetWidth;i.classList.add('sale')}
+function ponCasa(x){x==='comiendo'?CASA.come():x!=='contento'&&CASA.estado(x)}
+function arranca(){
+  if(!CASA3D||quieto.matches)return fotos();
+  const s=document.createElement('script');s.src='casa.js';s.onerror=fotos;
+  s.onload=()=>{try{if(pose==='malo'||malo())CASA.estado('malo');else if(pose==='dormido')CASA.estado('dormido');CASA.monta($('casa'));modo='casa';$('perro').classList.add('casa');if(pose==='comiendo')CASA.come()}catch(e){console.log('Casa 3D',e);fotos()}};
+  document.body.appendChild(s)}
 
-function pon(x){if(x===pose)return;pose=x;const i=$('perroI');$('perro').dataset.pose=x;i.src=foto(x);i.classList.remove('sale');void i.offsetWidth;i.classList.add('sale')}
+function pon(x){if(x===pose)return;pose=x;$('perro').dataset.pose=x;if(modo==='foto')ponFoto(x);else if(modo==='casa')ponCasa(x)}
 function dice(t,ms=6000){extra=t;clearTimeout(tt);tt=setTimeout(()=>{extra=null;pinta()},ms);pinta()}
 function estado(){
   if(dormido())return 'Dormido. Tú también deberías.';
@@ -53,6 +62,7 @@ const TOCA={dormido:['Chsss. Está dormido.','Que lo despiertas. Fuera de aquí.
 let nt=0;
 $('perro').addEventListener('click',()=>{
   const k=dormido()?'dormido':malo()?'malo':'bien';
+  if(k==='bien'&&modo==='casa')CASA.toca();
   if(k==='bien'&&!tm){pon('contento');tm=setTimeout(()=>{tm=0;pinta()},3500)}
   dice(TOCA[k][nt++%TOCA[k].length],4500);
 });
@@ -60,5 +70,5 @@ $('perroZ').addEventListener('click',acuesta);
 const alEntrar=()=>{if(document.visibilityState==='visible')setTimeout(come,700)};
 document.addEventListener('visibilitychange',alEntrar);
 window.PERRO={pinta};
-pinta();alEntrar();
+pinta();arranca();alEntrar();
 }
