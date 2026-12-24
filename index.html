@@ -352,6 +352,13 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
 .intX{align-self:flex-end;background:none;border:0;color:var(--blue);font:inherit;font-size:17px}
 .intE{font-size:96px;line-height:1;margin-top:10px}.intF{font-size:28px;font-weight:700;line-height:1.3;letter-spacing:-.01em;margin:8px 0}
 .intH{color:var(--blue);letter-spacing:.05em}#intIn{min-height:110px;font:inherit;font-size:17px;padding:14px;border-radius:16px;border:.5px solid light-dark(rgba(0,0,0,.15),rgba(255,255,255,.2));background:var(--soft)}
+/* agradecimientos */
+.gFila{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:14px 0 0;padding:14px 18px;border-radius:24px;background:var(--glass);border:.5px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08));box-shadow:0 8px 30px rgba(0,0,0,.05);color:var(--ink)}
+.gFila>span:first-child{font-size:26px}.gFila b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;overflow-wrap:anywhere}.gFila small{display:block;color:var(--mut);font-size:13px}
+#grac{position:fixed;inset:0;z-index:30;background:light-dark(#f5f5f7,#000);color:var(--ink);overflow-y:auto}
+.gC{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 60px}
+.gX{display:block;margin-left:auto;color:var(--blue);font-size:17px}
+#gIn{min-height:110px}#gLista .li .tx{white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -425,10 +432,11 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 50 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 52 · 24 dic</p>
 </section>
 </main>
 <div id="intOv" hidden></div>
+<div id="grac" role="dialog" aria-modal="true" aria-labelledby="gTit" hidden><div class="gC"><button class="gX" data-g="x">Cerrar</button><h1 id="gTit">🙏 ¿Qué agradeces hoy?</h1><textarea id="gIn" aria-labelledby="gTit" placeholder="Una cosa, por pequeña que sea"></textarea><button class="save" data-g="ok">Guardar</button><p class="hint" id="gMsg" role="status" style="min-height:20px;text-align:center;margin:8px 0 0"></p><div id="gLista"></div></div></div>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
 <div id="story" hidden><div class="stBar" id="stBar"></div><button id="stX" aria-label="Cerrar">✕</button><div id="stBody"></div><div class="stTap"><i data-st="-1"></i><i data-st="1"></i></div></div>
 <div id="rev" hidden><div class="fl" id="revBody"></div></div>
@@ -455,9 +463,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hoy=()=>ymd(new Date());
 const hace=f=>{const n=diff(hoy(),f);return n===0?'hoy':n===1?'ayer':n===-1?'mañana':n<0?('en '+(-n)+' días'):('hace '+n+' días')};
 
-const TIPOS=['Nota','Tarea','Aprendizaje','Momento','Quiero hacer','Me encanta','Me fascina','No soporto','Me altera'];
+const TIPOS=['Nota','Tarea','Aprendizaje','Momento','Gracias','Quiero hacer','Me encanta','Me fascina','No soporto','Me altera'];
 const CAP=['Nota','Tarea','Evento','Aprendizaje','Momento','Quiero hacer','Me encanta','Me fascina','No soporto','Me altera'];
-const EMO={'Evento':'🗓️','Nota':'📝','Tarea':'✅','Aprendizaje':'💡','Momento':'📸','Quiero hacer':'✨','Me encanta':'❤️','Me fascina':'🤩','No soporto':'😤','Me altera':'🌩️'};
+const EMO={'Evento':'🗓️','Nota':'📝','Tarea':'✅','Aprendizaje':'💡','Momento':'📸','Gracias':'🙏','Quiero hacer':'✨','Me encanta':'❤️','Me fascina':'🤩','No soporto':'😤','Me altera':'🌩️'};
 const LISTAS=[['Quiero hacer','✨','Cosas que te gustaría hacer. No son tareas: sin fecha ni prisa.'],['Me encanta','❤️','Para repetirlas más. Marca cuándo lo haces.'],['Me fascina','🤩','Lo que te despierta curiosidad.'],['No soporto','😤','Identificadas para esquivarlas.'],['Me altera','🌩️','Lo que te quita la calma y qué haces al respecto.']];
 const VAL={Fatal:'😫',Mal:'😕',Regular:'😐',Bien:'🙂',Genial:'😄','Hecho polvo':'🪫',Baja:'😴',Normal:'🙂',Buena:'⚡','De puta madre':'🚀',Sobrevivido:'🫠','Piloto automático':'🤖',Tranquilo:'😌','Bien aprovechado':'💪',Memorable:'🌟',Hundido:'😞',Bajo:'😕','Tranquila, disfrutada':'☕','Con prisas':'🏃','Sí, bastante':'💧',Poco:'🥤',Nada:'🏜️','Aquí, en lo que hago':'🎯','En otra parte':'💭','En el móvil':'📱'};
 const lab=v=>(VAL[v]?VAL[v]+'  ':'')+v;
@@ -477,6 +485,27 @@ const save=(remoto)=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){$('
 const dia=f=>S.d[f]||(S.d[f]={});
 const habDe=f=>{const w=new Date(f+'T12:00').getDay();return (S.hab||[]).filter(h=>(!h.n||(f>=h.desde&&f<=addD(h.desde,h.n-1)))&&(!h.dias||!h.dias.length||h.dias.includes(w)))};
 // Interiorizar: hábito de N días (30) con frase. Día X de N y racha seguida.
+/* ---------- Agradecimientos: cajón arriba y todos los anteriores debajo. Sin racha a propósito ---------- */
+let gEd=null,gDel=false;
+const gracias=()=>S.e.filter(e=>e.tipo==='Gracias').sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.creado.localeCompare(a.creado));
+const gracHoy=()=>gracias().find(e=>e.fecha===hoy());
+function gracFila(){const n=gracias().length,g=gracHoy();
+  return `<button class="gFila" data-g="abrir"><span>🙏</span><span style="flex:1"><b>${g?esc(g.texto):'¿Qué agradeces hoy?'}</b><small>${g?(n>1?`Hoy · leer los ${n} ›`:'Hoy'):n?`Escribe uno o relee ${n===1?'el que llevas':'los '+n+' que llevas'} ›`:'Una cosa basta'}</small></span></button>`}
+function gracAbrir(){gEd=null;gDel=false;$('gMsg').textContent='';gracPinta();$('grac').hidden=false;$('grac').scrollTop=0;document.body.style.overflow='hidden';if(!gracHoy())$('gIn').focus({preventScroll:true})}
+function gracCerrar(){$('gIn').blur();$('grac').hidden=true;document.body.style.overflow='';gEd=null;refresh()}
+function gracPinta(){const L=gracias();let d=null;
+  $('gLista').innerHTML=L.length?`<h2>Lo que has agradecido <span class="hint">${L.length}</span></h2>`+L.map(e=>{const cab=e.fecha===d?'':`${d?'</div>':''}<div class="sub">${esc(largo(e.fecha).replace(/^./,c=>c.toUpperCase()))}${e.fecha.slice(0,4)===hoy().slice(0,4)?'':' '+e.fecha.slice(0,4)} · ${hace(e.fecha)}</div><div class="list">`;d=e.fecha;
+    return cab+(gEd===e.id?`<div class="li" style="display:block"><textarea id="gEdT" aria-label="Editar">${esc(e.texto)}</textarea><div class="act"><button class="p" data-g="edOk">Guardar</button><button data-g="edNo">Cancelar</button><button class="danger" data-g="del">${gDel?'¿Seguro? Toca otra vez':'Borrar'}</button></div></div>`
+    :`<div class="li"><div class="tx" role="button" tabindex="0" data-g="ed" data-gid="${e.id}">${esc(e.texto)}</div></div>`)}).join('')+'</div>':'<p class="hint" style="text-align:center;margin-top:24px">Aquí debajo se irán quedando todos para que los releas.</p>'}
+function gracAccion(q){
+  if(q.g==='abrir')gracAbrir();
+  else if(q.g==='x')gracCerrar();
+  else if(q.g==='ok'){const t=$('gIn').value.trim();if(!t){$('gIn').focus();return}nueva('Gracias',t);save();$('gIn').value='';$('gIn').blur();gEd=null;gracPinta();$('gMsg').textContent='🙏 Guardado'}
+  else if(q.g==='ed'){gEd=q.gid;gDel=false;gracPinta()}
+  else if(q.g==='edNo'){gEd=null;gracPinta()}
+  else if(q.g==='edOk'){const e=byId(gEd),t=$('gEdT').value.trim();if(e&&t){e.texto=t;e.tags=tagsDe(t);e.editado=new Date().toISOString();save()}gEd=null;gracPinta()}
+  else if(q.g==='del'){if(!gDel){gDel=true;document.querySelector('[data-g=del]').textContent='¿Seguro? Toca otra vez';return}S.e=S.e.filter(e=>e.id!==gEd);gEd=null;gDel=false;save();gracPinta()}
+}
 // Pantalla de interiorizar: icono grande, frase con huecos que crecen con los días, y decirla (dictado del teclado) o escribirla
 const intIco=t=>{const x=norm(t);return /cuchilla|afeit|irrit/.test(x)?'🪒':/rapad|pelo/.test(x)?'💈':/movil|pantalla/.test(x)?'📵':/ir bien|cuidad|arregl/.test(x)?'🧼':/dorm|sueno/.test(x)?'😴':'💭'};
 let intAct=null;
@@ -638,6 +667,7 @@ function pintaHoy(){
   // semana
   const L=lunes(f),DL=['L','M','X','J','V','S','D'];
   out.push(`<div class="semWrap"><div id="semPrev" class="semPrev"></div><div class="semana">${[0,1,2,3,4,5,6].map(i=>{const k=addD(L,i),t=S.e.some(e=>e.tipo==='Tarea'&&!e.hecha&&e.vence===k),en=window.ENT?ENT.dots(k):[];return `<button data-hdia="${k}" class="${k===f?'hoy':''}"><small>${DL[i]}</small><b>${parse(k).getDate()}</b><span class="ds">${t?'<span class="dot r"></span>':''}${evDe(k).length?'<span class="dot e"></span>':''}${en.map(c=>`<span class="dot ${c}"></span>`).join('')}</span></button>`}).join('')}</div></div>`);
+  out.push(gracFila());
   // plan de hoy: vencidas + hoy (por hora) + olvidadas, y el entreno
   const pend=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha);
   const venc=pend.filter(e=>e.vence&&e.vence<f),deHoy=pend.filter(e=>e.vence===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99')),olv=pend.filter(e=>!e.vence&&diff(f,e.fecha)>=5);
@@ -819,7 +849,7 @@ function pintaYo(){
 let banK=null;
 function aviso(force){
   if(S.push&&S.push.sub&&!force)return;
-  if(!$('flow').hidden||!$('rev').hidden||!$('ent').hidden)return;
+  if(!$('flow').hidden||!$('rev').hidden||!$('ent').hidden||!$('grac').hidden)return;
   const r=pendiente().filter(x=>force||!S.visto['ban'+x.k+hoy()]);
   if(!r.length){if(force)mostrarBan({k:null,e:'🧠',t:'Así se verá un aviso',m:'Ahora mismo no toca ninguna rutina.'});return}
   mostrarBan(r[0]);
@@ -867,7 +897,7 @@ async function activarPush(){
 }
 function forzar(){
   if(!(S.cfg.ob&&S.cfg.ob.on))return false;
-  if(!$('flow').hidden||!$('rev').hidden||!$('ent').hidden)return false;
+  if(!$('flow').hidden||!$('rev').hidden||!$('ent').hidden||!$('grac').hidden)return false;
   const r=pendiente().find(x=>x.k!=='rev');if(!r)return false;
   abrirFlow(r.k,0);$('fClose').hidden=true;return true;
 }
@@ -898,7 +928,7 @@ function responder(v,fromInput){
   }
   avanzar();
 }
-function avanzar(){if(F.i<F.steps.length-1){F.i++;pintaFlow();scrollTo(0,0)}else cerrarFlow()}
+function avanzar(){if(F.i<F.steps.length-1){F.i++;pintaFlow();scrollTo(0,0)}else{const am=F.n==='am';cerrarFlow();if(am&&!gracHoy())gracAbrir()}}
 
 /* ---------- Revisión semanal ---------- */
 let revKey=null;
@@ -1044,13 +1074,14 @@ function historia(ini,fin,tit,cta){
 function pintaSt(){clearTimeout(ST.t);$('stBar').innerHTML=ST.sl.map((_,i)=>`<i class="${i<ST.i?'ok':i===ST.i?'cur':''}"></i>`).join('');$('stBody').innerHTML=`<div class="stS">${ST.sl[ST.i]}</div>`;if(ST.i<ST.sl.length-1)ST.t=setTimeout(()=>{ST.i++;pintaSt()},6000)}
 function cerrarSt(){if(ST)clearTimeout(ST.t);ST=null;$('story').hidden=true;document.body.style.overflow=''}
 const VIS=[['vHoy','tH','H'],['vTar','tT','T'],['vEnt','tE','E'],['vCal','tC','C'],['vYo','tY','Y'],['vPer',null,'P']];
-function refresh(){if(!$('vEnt').hidden&&window.ENT)ENT.pinta();if(!$('vHoy').hidden)pintaHoy();if(!$('vTar').hidden)pintaTareas();if(!$('vCal').hidden)pintaCal();if(!$('vYo').hidden||!$('vPer').hidden)pintaYo()}
+function refresh(){if(!$('grac').hidden&&!gEd)gracPinta();if(!$('vEnt').hidden&&window.ENT)ENT.pinta();if(!$('vHoy').hidden)pintaHoy();if(!$('vTar').hidden)pintaTareas();if(!$('vCal').hidden)pintaCal();if(!$('vYo').hidden||!$('vPer').hidden)pintaYo()}
 const tab=(v,keep)=>{document.body.dataset.v=v;for(const [s,b,k] of VIS){$(s).hidden=v!==k;if(b)$(b).classList.toggle('on',v===k)}editId=null;yoEdit=null;confirmDel=false;if(v==='C'&&!keep){diaVer=hoy();mesVer=diaVer.slice(0,7);$('buscar').value=''}refresh();scrollTo(0,0)};
 VIS.forEach(([s,b,k])=>b&&$(b).addEventListener('click',()=>tab(k)));
 
 document.addEventListener('click',ev=>{
   const ag=ev.target.closest('[data-agsel]');if(ag&&!ev.target.closest('a')){agSel=agSel===ag.dataset.agsel?null:ag.dataset.agsel;evEd=null;if(!agSel)editId=null;pintaDia();return}
   const ib=ev.target.closest('[data-intopen],[data-intx],[data-intok],[data-intleo],[data-intver]');if(ib){const q=ib.dataset;if(q.intopen)intAbrir(q.intopen);else if(q.intx)intCerrar();else if(q.intok)intComprueba();else if(q.intleo)intMarca('leida');else if(q.intver)intAbrir(intAct,true);return}
+  const gb=ev.target.closest('[data-g]');if(gb){gracAccion(gb.dataset);return}
   const dv=ev.target.closest('[data-dv]');if(dv&&$('dCap')){$('dCap').textContent=dv.dataset.dv;return}
   const b=ev.target.closest('button,[data-edit],[data-yo]');if(!b||b.closest('#ban'))return;const d=b.dataset;
   if(d.tab){tab(d.tab);return}
