@@ -34,7 +34,7 @@ function aplica(obj){const S=A.S;for(const k of Object.keys(S))if(!(k in obj)&&k
 function mdDia(f){
   const S=A.S,d=S.d[f]||{},L=['# '+A.largo(f)+' · '+f,''];
   const hb=(S.hab||[]).filter(h=>(d.hab||{})[h.id]).map(h=>h.t);
-  const r=[['Se acostó',d.acostar],['Antes de dormir',d.antes],['Cabeza al acostarse',d.cabeza],['Sueño',d.sueno],['Energía',d.energia],['Mañana',d.manana],['Tipo de día',d.tipo],['Ánimo',d.animo],['Agua',d.agua],['Mente',d.mente]].filter(x=>x[1]);
+  const r=[['Se acostó',d.acostar],['Antes de dormir',d.antes],['Cabeza al acostarse',d.cabeza],['Sueño',d.sueno],['Por qué (intuición)',d.porque],['Energía',d.energia],['Mañana',d.manana],['Tipo de día',d.tipo],['Ánimo',d.animo],['Agua',d.agua],['Mente',d.mente]].filter(x=>x[1]);
   if(r.length){L.push('## Rutina');r.forEach(([a,b])=>L.push('- '+a+': '+b));for(const k of['levantado','recordar','reflex','gracias','dormir','despertar'])if(d[k])L.push('- '+k+': '+d[k]);L.push('')}
   const w=new Date(f+'T12:00').getDay(),evs=(S.ev||[]).map(e=>e.mod&&e.mod[f]?{...e,...e.mod[f]}:e).filter(e=>(e.f===f||(e.dias&&e.dias.includes(w)&&(!e.desde||f>=e.desde)))&&!(e.excl||[]).includes(f)&&!(f<A.hoy()&&!(d.evOk||{})[e.id]&&!(e.ent&&((S.ent||{}).sesiones||[]).some(x=>x.fecha===f&&(x.estado==='completa'||x.estado==='parcial')))));
   const cr=((S.calc||{}).rondas||[]).filter(r=>r.fecha===f);if(cr.length){L.push('## Cálculo mental');cr.forEach(r=>L.push('- '+r.nivel+': '+r.ok+'/'+r.n+' bien, '+(r.ms/1000).toFixed(1)+' s por cuenta'));L.push('')}

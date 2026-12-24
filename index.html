@@ -395,7 +395,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 38 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 39 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -430,6 +430,7 @@ const LISTAS=[['Quiero hacer','✨','Cosas que te gustaría hacer. No son tareas
 const VAL={Fatal:'😫',Mal:'😕',Regular:'😐',Bien:'🙂',Genial:'😄','Hecho polvo':'🪫',Baja:'😴',Normal:'🙂',Buena:'⚡','De puta madre':'🚀',Sobrevivido:'🫠','Piloto automático':'🤖',Tranquilo:'😌','Bien aprovechado':'💪',Memorable:'🌟',Hundido:'😞',Bajo:'😕','Tranquila, disfrutada':'☕','Con prisas':'🏃','Sí, bastante':'💧',Poco:'🥤',Nada:'🏜️','Aquí, en lo que hago':'🎯','En otra parte':'💭','En el móvil':'📱'};
 const lab=v=>(VAL[v]?VAL[v]+'  ':'')+v;
 const ACOSTAR=['Antes de las 23','23 a 24','0 a 1','Más tarde'],ANTES=['Móvil o vídeos','Tele o serie','Leer','Nada, directo'],CABEZA=['Tranquila','Algo activa','Activa'];
+const PQ_MAL=['🧠 Mente activa','💭 Muchos sueños','🔁 Me desperté varias veces','⏰ Pocas horas','🌡️ Calor o frío','🔊 Ruido','🍝 Cena pesada','😰 Estrés o preocupación','📱 Pantalla hasta tarde','🤷 Ni idea'],PQ_BIEN=['😴 Caí redondo','🛌 Del tirón','⏰ Horas de sobra','📵 Sin móvil antes','🏋️ Cansado de entrenar','😌 Cabeza tranquila','📖 Leí antes','🤷 Ni idea'];
 const SUENO=['Fatal','Mal','Regular','Bien','Genial'],ENERGIA=['Hecho polvo','Baja','Normal','Buena','De puta madre'];
 const TDIA=['Sobrevivido','Piloto automático','Tranquilo','Bien aprovechado','Memorable'];
 const ANIMO=['Hundido','Bajo','Normal','Bien','Genial'],MANANA=['Tranquila, disfrutada','Normal','Con prisas'];
@@ -542,13 +543,14 @@ function heroTxt(){
 }
 // Qué te estropea el sueño: media de sueño por causa, últimos 30 días
 function causaSueno(){
-  const ds=Array.from({length:30},(_,i)=>S.d[addD(hoy(),-i)]).filter(D=>D&&D.sueno&&(D.antes||D.acostar||D.cabeza));
+  const ds=Array.from({length:30},(_,i)=>S.d[addD(hoy(),-i)]).filter(D=>D&&D.sueno&&(D.antes||D.acostar||D.cabeza||D.porque));
   if(ds.length<3)return '<p class="hint">Cuando lleves unos días contestando a qué hora te acuestas y qué haces antes, aquí te diré qué te jode el sueño.</p>';
   const m=(k,v)=>{const x=ds.filter(D=>D[k]===v);return x.length?{v,n:x.length,m:x.reduce((a,D)=>a+SUENO.indexOf(D.sueno)+1,0)/x.length}:null};
   const L=[...ANTES.map(v=>m('antes',v)),...ACOSTAR.map(v=>m('acostar',v)),...CABEZA.map(v=>m('cabeza',v))].filter(Boolean).filter(x=>x.n>=2).sort((a,b)=>a.m-b.m);
-  if(L.length<2)return '';
+  const pq={};ds.forEach(D=>{if(D.porque)pq[D.porque]=(pq[D.porque]||0)+1});const pqTop=Object.entries(pq).sort((a,b)=>b[1]-a[1])[0];
+  if(L.length<2)return pqTop?`<p style="margin:6px 0 0">Lo que más dices cuando valoras tu sueño: <b>${esc(pqTop[0])}</b> (${pqTop[1]} veces).</p>`:'';
   const peor=L[0],mejor=L[L.length-1];
-  return `<p style="margin:6px 0 0">Duermes peor con <b>${esc(peor.v.toLowerCase())}</b> (${peor.m.toFixed(1)}/5) y mejor con <b>${esc(mejor.v.toLowerCase())}</b> (${mejor.m.toFixed(1)}/5).</p>`;
+  return `<p style="margin:6px 0 0">Duermes peor con <b>${esc(peor.v.toLowerCase())}</b> (${peor.m.toFixed(1)}/5) y mejor con <b>${esc(mejor.v.toLowerCase())}</b> (${mejor.m.toFixed(1)}/5).${pqTop?` Lo que más dices: <b>${esc(pqTop[0])}</b> (${pqTop[1]}).`:''}</p>`;
 }
 function nueva(tp,texto,extra={}){const e={id:uid(),tipo:tp,texto,tags:tagsDe(texto),creado:new Date().toISOString(),fecha:hoy(),...extra};S.e.push(e);return e}
 function guardar(){
@@ -792,6 +794,7 @@ const FLOWS={
     {k:'antes',q:'📱 ¿Qué hiciste justo antes?',ops:ANTES},
     {k:'cabeza',q:'🧠 ¿Cómo tenías la cabeza?',ops:CABEZA},
     {k:'sueno',q:'😴 ¿Y qué tal has dormido, al final?',ops:SUENO},
+    {k:'porque',q:'🤔 ¿Por qué crees? A intuición, una',opsF:D=>SUENO.indexOf(D.sueno)>=3?PQ_BIEN:PQ_MAL},
     {k:'energia',q:'⚡ ¿Y la energía?',ops:ENERGIA,end:'amHecho'}],
   mid:()=>[
     {k:'manana',q:'☕ ¿Cómo va la mañana? Sin mentir',ops:MANANA},
@@ -827,7 +830,8 @@ function pintaFlow(){
   $('fBack').style.visibility=F.i?'visible':'hidden';
   let b=`<div class="fq">${esc(st.q)}</div>`;
   const cur=st.k?(st.k==='reflex'?(D.reflex&&D.reflex.a)||'':D[st.k]):'';
-  if(st.ops)b+=`<div class="big">${st.ops.map(o=>`<button data-fo="${esc(o)}" class="${cur===o?'on':''}">${esc(lab(o))}</button>`).join('')}</div><button class="skip" data-fa="skip">Saltar</button>`;
+  const ops=st.opsF?st.opsF(D):st.ops;
+  if(ops)b+=`<div class="big">${ops.map(o=>`<button data-fo="${esc(o)}" class="${cur===o?'on':''}">${esc(lab(o))}</button>`).join('')}</div><button class="skip" data-fa="skip">Saltar</button>`;
   else if(st.type==='time')b+=`<input type="time" class="tm" id="fIn" value="${esc(cur||st.def||'')}"><button class="save" data-fa="next">Siguiente</button><button class="skip" data-fa="skip">Saltar</button>`;
   else if(st.type==='text')b+=`<textarea id="fIn" style="min-height:120px" placeholder="Escribe o dicta con el micro del teclado 🎙️">${esc(cur||'')}</textarea><button class="save" data-fa="next">Siguiente</button><button class="skip" data-fa="skip">Saltar</button>`;
   else b+=st.info()+`<button class="save" data-fa="${F.i===F.steps.length-1?'fin':'skip'}">${F.i===F.steps.length-1?'Hecho ✓':'Siguiente'}</button>`;
