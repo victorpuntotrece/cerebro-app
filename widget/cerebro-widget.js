@@ -3,8 +3,8 @@
 // Pantalla de inicio: mediano (lo próximo con su hora y el resto de hoy), grande y pequeño.
 // La primera vez, ejecútalo dentro de Scriptable: te pide la clave de GitHub y la guarda en el llavero del iPhone.
 const REPO = 'victorpuntotrece/cerebro-datos';
-const APP = 'webapp://victorpuntotrece.github.io/cerebro-app/'; // abre la app instalada; con https:// abriría Safari, que no tiene tus datos
-const KEY = 'cerebro-token';
+const APP = 'webapp://victorpuntotrece.github.io/cerebro-app/'; // abre la app instalada (no oficial: se prueba la primera vez). Con https:// abriría Safari, que no tiene tus datos
+const KEY = 'cerebro-token', TOQUE = 'cerebro-toque';
 
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -42,6 +42,26 @@ try {
   err = e.message;
   try { if (fm.fileExists(cache)) S = JSON.parse(fm.readString(cache)); } catch (x) {}
 }
+
+// hora a la que se leyeron de verdad los datos que se enseñan: si iOS deja el widget parado, se ve
+let leido = '';
+if (S) {
+  const d = (err && fm.modificationDate(cache)) || now, f = ymd(d);
+  leido = (f === hoy ? '' : f === addD(hoy, -1) ? 'ayer ' : d.getDate() + '/' + (d.getMonth() + 1) + ' ') + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+const fallo = !err ? '' : err === 'La clave no vale' ? 'Clave caducada' : err === 'Falta la clave' ? 'Falta la clave' : 'Sin conexión';
+
+// ---- una sola vez, dentro de Scriptable: ¿este iPhone abre Cerebro desde el widget? ----
+async function pruebaToque() {
+  const a = new Alert(); a.title = 'Una prueba'; a.message = 'Voy a intentar abrir Cerebro. Pase lo que pase, vuelve luego a Scriptable.'; a.addAction('Probar');
+  await a.present();
+  try { Safari.open(APP); } catch (e) {}
+  const b = new Alert(); b.title = '¿Se ha abierto Cerebro con tus datos?'; b.message = 'Si ha salido un error o se ha abierto Safari, di que no.';
+  b.addAction('Sí'); b.addAction('No');
+  Keychain.set(TOQUE, await b.present() === 0 ? 'si' : 'no');
+}
+if (config.runsInApp && S && !Keychain.contains(TOQUE)) await pruebaToque();
+let tocable = false; try { tocable = Keychain.contains(TOQUE) && Keychain.get(TOQUE) === 'si'; } catch (e) {}
 
 // ---- lo que toca: las mismas reglas que la pantalla Hoy de la app ----
 const limpia = t => String(t).replace(/#[\p{L}\p{N}_-]+/gu, '').replace(/\s+/g, ' ').trim() || String(t);
@@ -145,11 +165,11 @@ function pintaBloqueo() {
   const corto = f => (f.h ? f.h + ' ' : f.ic === '!' ? '! ' : f.ic === '★' ? '★ ' : '') + f.t;
   // con la clave caducada se avisa aunque haya copia guardada: si no, se quedaría parado en un día viejo sin decir nada
   const aviso = err === 'La clave no vale' ? 'Clave caducada: abre Scriptable' : S ? '' : err === 'Falta la clave' ? 'Ejecuta el script en Scriptable' : 'Sin conexión';
-  if (fam === 'accessoryInline') { W.addText(aviso || (pend ? corto(porHacer[0]) : 'Todo hecho ✓')); return; }
+  if (fam === 'accessoryInline') { W.addText(aviso || (err ? '⚠︎ ' : '') + (pend ? corto(porHacer[0]) : 'Todo hecho ✓')); return; }
   if (fam === 'accessoryCircular') {
     W.addAccessoryWidgetBackground = true;
     const n = W.addText(aviso ? '–' : pend ? String(pend) : '✓'); n.font = Font.boldSystemFont(24); n.centerAlignText();
-    if (pend && !aviso) { const p = W.addText('hoy'); p.font = Font.systemFont(11); p.centerAlignText(); }
+    if (pend && !aviso) { const p = W.addText(err ? '⚠︎' : 'hoy'); p.font = Font.systemFont(11); p.centerAlignText(); }
     return;
   }
   const lin = (t, b) => { const x = W.addText(t); x.font = b ? Font.semiboldSystemFont(15) : Font.systemFont(14); x.lineLimit = 1; };
@@ -157,14 +177,16 @@ function pintaBloqueo() {
   else if (!pend) { lin('Hoy, todo hecho ✓', true); proximos(1).forEach(p => lin(p.cuando + ' ' + p.t)); }
   else {
     lin(corto(porHacer[0]), true);
-    porHacer.slice(1, pend > 3 ? 2 : 3).forEach(f => lin(corto(f)));
-    if (pend > 3) lin('+' + (pend - 2) + ' más');
+    const cabe = err ? 2 : 3; // con error, la última línea dice de cuándo son los datos
+    porHacer.slice(1, pend > cabe ? cabe - 1 : cabe).forEach(f => lin(corto(f)));
+    if (pend > cabe) lin('+' + (pend - cabe + 1) + ' más');
   }
+  if (S && err && !aviso) lin(fallo + ' · ' + leido);
   W.addSpacer();
 }
 
 const W = new ListWidget();
-if (!bloqueo) W.backgroundColor = BG; W.url = APP;
+if (!bloqueo) W.backgroundColor = BG; if (tocable) W.url = APP; // si no, al tocarlo se abre Scriptable, que lo enseña recién leído
 W.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
 
 if (bloqueo) pintaBloqueo();
@@ -190,7 +212,9 @@ else if (fam === 'medium') {
   const ancho = L.addStack(); ancho.addSpacer(); // estira la caja a lo ancho
   const R = row.addStack(); R.layoutVertically(); R.spacing = 7; R.setPadding(8, 0, 4, 0);
   const max = 4, ls = resto.length > max ? resto.slice(0, max - 1) : resto;
-  txt(R, err ? 'Sin actualizar' : sigue && resto.length ? 'Y además hoy' : 'Hoy', Font.semiboldSystemFont(12), MUT, 1);
+  const cab = R.addStack(); cab.centerAlignContent();
+  txt(cab, fallo || (sigue && resto.length ? 'Y además hoy' : 'Hoy'), Font.semiboldSystemFont(12), err ? RED : MUT, 1);
+  cab.addSpacer(); txt(cab, 'act. ' + leido, Font.systemFont(11), err ? RED : MUT, 1);
   ls.forEach(f => { // icono en una caja fija para que los textos queden alineados
     const r = R.addStack(); r.centerAlignContent(); r.spacing = 6;
     const c = r.addStack(); c.size = new Size(16, 18); c.centerAlignContent(); txt(c, f.ic, Font.semiboldSystemFont(14), f.rojo ? RED : BLUE, 1);
@@ -235,7 +259,7 @@ else {
       [[din.pres ? 'te quedan de ' + eur(din.pres) : 'gastado'], ['Huchas ' + eur(din.tot), BLUE]].concat(din.debes || din.tedeben ? [[(din.tedeben ? 'Te deben ' + eur(din.tedeben) : '') + (din.debes && din.tedeben ? ' · ' : '') + (din.debes ? 'Debes ' + eur(din.debes) : '')]] : []));
   }
 }
-if (err && S && !bloqueo && fam !== 'medium') { W.addSpacer(2); const e = W.addText('sin actualizar'); e.font = Font.systemFont(9); e.textColor = MUT; }
+if (S && !bloqueo && fam !== 'medium') { W.addSpacer(2); const e = W.addText((fallo ? fallo + ' · ' : '') + 'act. ' + leido); e.font = Font.systemFont(9); e.textColor = err ? RED : MUT; }
 
 if (config.runsInWidget) Script.setWidget(W); else await W.presentMedium();
 Script.complete();
