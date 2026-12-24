@@ -320,6 +320,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
 .svX{font-size:15px;line-height:1.3;min-width:0}.svX small{display:block;font-size:12px;color:var(--mut)}.svV{font-size:13px}
 #saludo{font-size:30px;line-height:1.15}#saludo .hK{display:block;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
 #saludo .hS{display:block;font-size:17px;font-weight:500;color:var(--blue);margin-top:6px;letter-spacing:0}#saludo .hA{display:block;font-size:20px;font-weight:500;line-height:1.3;letter-spacing:0}
+.cal button.fest{color:#d70015;font-weight:700}.svD.fest .svT b{color:#d70015}.festN{font-weight:500;font-size:13px;text-transform:none}
 </style></head><body data-v="H">
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
@@ -385,7 +386,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 31 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 32 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -432,7 +433,9 @@ try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(
 S.rev=S.rev||{};S.cfg=Object.assign(JSON.parse(JSON.stringify(CFG0)),S.cfg||{});
 const save=(remoto)=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){$('saveTxt').textContent='⚠️ no se guarda'}if(!remoto&&window.SYNC)SYNC.marcar()};
 const dia=f=>S.d[f]||(S.d[f]={});
-const habDe=f=>{const w=new Date(f+'T12:00').getDay();return (S.hab||[]).filter(h=>!h.dias||!h.dias.length||h.dias.includes(w))};
+const habDe=f=>{const w=new Date(f+'T12:00').getDay();return (S.hab||[]).filter(h=>(!h.n||(f>=h.desde&&f<=addD(h.desde,h.n-1)))&&(!h.dias||!h.dias.length||h.dias.includes(w)))};
+// Interiorizar: hábito de N días (30) con frase. Día X de N y racha seguida.
+const intInfo=(h,f)=>{const x=Math.round((parse(f)-parse(h.desde))/864e5)+1;let r=0,k=habHecho(f,h.id)?f:addD(f,-1);while(k>=h.desde&&habHecho(k,h.id)){r++;k=addD(k,-1)}return {x,r}};
 const habHecho=(f,id)=>!!((S.d[f]||{}).hab||{})[id];
 const byId=id=>S.e.find(e=>e.id===id);
 
@@ -560,10 +563,10 @@ const lunes=f=>{const d=parse(f);return addD(f,-((d.getDay()+6)%7))};
 function semanaRev(){const d=new Date();if(d.getDay()===0&&nowHM()>=S.cfg.rev.t)return lunes(hoy());return null}
 function pendiente(){ // qué rutina toca ahora, en orden
   const h=nowHM(),D=dia(hoy()),DR=dia(diaRut()),c=S.cfg,r=[];
-  if(c.am.on&&h>=c.am.t&&h<'13:00'&&!D.amHecho)r.push({k:'am',e:'☀️',t:'Buenos días'+nom(),m:'¿Qué tal has dormido? Son 3 toques.'});
-  if(c.mid.on&&h>=c.mid.t&&h<'16:00'&&!D.midHecho)r.push({k:'mid',e:'☕',t:'Media mañana',m:'¿Cómo va la mañana? ¿Agua? ¿Dónde está tu mente?'});
-  if(c.pm.on&&(h>=c.pm.t||h<'05:00')&&!DR.pmHecho)r.push({k:'pm',e:'🌙',t:'Cierra el día',m:'Dos minutos y a desconectar.'});
-  const wk=semanaRev();if(c.rev.on&&wk&&!S.rev[wk])r.push({k:'rev',e:'📊',t:'Revisión de la semana',m:'Toca mirar cómo ha ido la semana.'});
+  if(c.am.on&&h>=c.am.t&&h<'13:00'&&!D.amHecho)r.push({k:'am',e:'☀️',t:'Arriba'+nom(),m:'¿A qué hora te acostaste y cómo has dormido? 15 segundos.'});
+  if(c.mid.on&&h>=c.mid.t&&h<'16:00'&&!D.midHecho)r.push({k:'mid',e:'☕',t:'Media mañana',m:'¿Estás en lo que toca o en el móvil? Sé honesto.'});
+  if(c.pm.on&&(h>=c.pm.t||h<'05:00')&&!DR.pmHecho)r.push({k:'pm',e:'🌙',t:'Cierra el día',m:'Dos minutos y suelta el móvil. Que te conozco.'});
+  const wk=semanaRev();if(c.rev.on&&wk&&!S.rev[wk])r.push({k:'rev',e:'📊',t:'Revisión de la semana',m:'Toca mirarse al espejo: qué has hecho y qué te has saltado.'});
   return r;
 }
 function pintaHoy(){
@@ -588,7 +591,7 @@ function pintaHoy(){
   out.push(`<h2>Hoy <button class="hint" data-tab="T" style="min-height:30px">Todas (${pend.length}) ›</button></h2>`);
   const filas=[],hechoF=[],evH0=evDe(f),evEnt=evH0.find(e=>e.ent);
   evH0.filter(e=>!e.ent||!tc||tc.hecho).forEach(e=>{const ok=evOk(f,e);(ok?hechoF:filas).push(`<div class="li${ok?' hecha':''}">${e.ent?'<span class="ck done"></span>':`<button class="ck${ok?' done':''}" data-evok="${e.id}|${f}" aria-label="${ok?'Hecho':'Marcar hecho'}"></button>`}<div class="tx">${esc(e.t)}<small>🗓️ ${evH(e)}</small></div></div>`)});
-  habDe(f).forEach(h=>{const ok=habHecho(f,h.id);(ok?hechoF:filas).push(`<div class="li${ok?' hecha':''}"><button class="ck${ok?' done':''}" data-hab="${h.id}" aria-label="${ok?'Hecho':'Pendiente'}"></button><div class="tx">${esc(h.t)}<small>Hábito${h.dias&&h.dias.length?' · '+h.dias.map(x=>'DLMXJVS'[x]).join(' '):' · cada día'}</small></div></div>`)});
+  habDe(f).forEach(h=>{const ok=habHecho(f,h.id);(ok?hechoF:filas).push(`<div class="li${ok?' hecha':''}"><button class="ck${ok?' done':''}" data-hab="${h.id}" aria-label="${ok?'Hecho':'Pendiente'}"></button><div class="tx">${h.n?'💭 ':''}${esc(h.t)}<small>${h.n?(()=>{const I=intInfo(h,f);return `Interiorizar · día ${I.x} de ${h.n} · racha ${I.r}${I.r&&I.r===I.x?' 🔥':I.x>1&&I.r<I.x-1?' · te saltaste días':''}`})():'Hábito'+(h.dias&&h.dias.length?' · '+h.dias.map(x=>'DLMXJVS'[x]).join(' '):' · cada día')}</small></div></div>`)});
   const wHoy=parse(f).getDay(),entHoy=tc&&!tc.hecho&&tc.sem<tc.obj&&(evEnt||tc.wd===wHoy||tc.wd==null);
   if(entHoy)filas.push(`<div class="li"><span class="ck" style="border:0;display:flex;align-items:center;justify-content:center">🧗</span><div class="tx">${esc(tc.nombre)}<small>${evEnt?evH(evEnt)+' · ':''}Entreno · ${tc.sem} de ${tc.obj} esta semana</small></div><button class="rep" data-tab="E">Ir</button></div>`);
   plan.slice(0,Math.max(6,anc.length)).forEach(e=>filas.push(tareaRow(e,'h')));
@@ -664,12 +667,16 @@ const ESLISTA=t=>LISTAS.some(l=>l[0]===t);
 const enDia=(e,f)=>e.hechaEn===f||(e.hechos||[]).includes(f)||(e.fecha===f&&!ESLISTA(e.tipo));
 let calVista='mes';
 function lunesDe(k){const d=parse(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+// Festivos de España y Cataluña (fijos + Semana Santa calculada) y locales en S.cfg.festLoc {"AAAA-MM-DD":"nombre"}
+const FEST_FIJOS={'01-01':'Año Nuevo','01-06':'Reyes','05-01':'Día del Trabajo','06-24':'Sant Joan','08-15':'La Asunción','09-11':'Diada','10-12':'Fiesta Nacional','11-01':'Todos los Santos','12-06':'Constitución','12-08':'La Inmaculada','12-25':'Navidad','12-26':'Sant Esteve'};
+const pascua=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return y+'-'+String(mes).padStart(2,'0')+'-'+String(dia).padStart(2,'0')};
+function festivo(k){const L=(S.cfg&&S.cfg.festLoc)||{};if(L[k])return L[k];const y=+k.slice(0,4),P=pascua(y);if(k===addD(P,-2))return 'Viernes Santo';if(k===addD(P,1))return 'Lunes de Pascua';return FEST_FIJOS[k.slice(5)]||null}
 function semanaV(){
   const l=lunesDe(diaVer),f=hoy();let h='';
   for(let i=0;i<7;i++){const k=addD(l,i),ev=evDe(k),ts=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha&&(e.vence===k||(k===f&&e.vence&&e.vence<f))).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
     const ses=((S.ent||{}).sesiones||[]).filter(x=>x.fecha===k&&(x.estado==='completa'||x.estado==='parcial'));
     const it=[...ev.map(e=>({h:e.ini||'',c:e.ent?'g':'e',t:(e.ent?'🧗 ':'')+esc(e.t),m:e.ini&&e.fin?e.ini+'–'+e.fin:''})),...ses.map(x=>({h:'✓',c:'g',t:esc(x.diaNombre.split('·')[0]),m:'entreno hecho'})),...ts.map(e=>({h:e.hora||'',c:'r',t:(e.prio==='alta'?'★ ':'')+esc(e.texto),m:e.vence<k?'vencida':'tarea'}))].sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
-    h+=`<button class="svD${k===f?' hoy':''}${k<f?' pas':''}" data-dia="${k}" data-semdia="1"><div class="svT"><b>${largo(k)}</b>${it.length?`<span class="hint">${it.length}</span>`:''}</div>${it.length?it.map(x=>`<div class="svI"><span class="svH">${x.h||'—'}</span><span class="svB ${x.c}"></span><span class="svX">${x.t}${x.m?`<small>${x.m}</small>`:''}</span></div>`).join(''):'<div class="hint svV">Libre</div>'}</button>`}
+    const fe=festivo(k);h+=`<button class="svD${k===f?' hoy':''}${k<f?' pas':''}${fe?' fest':''}" data-dia="${k}" data-semdia="1"><div class="svT"><b>${largo(k)}${fe?` <span class="festN">🎉 ${fe}</span>`:''}</b>${it.length?`<span class="hint">${it.length}</span>`:''}</div>${it.length?it.map(x=>`<div class="svI"><span class="svH">${x.h||'—'}</span><span class="svB ${x.c}"></span><span class="svX">${x.t}${x.m?`<small>${x.m}</small>`:''}</span></div>`).join(''):'<div class="hint svV">Libre</div>'}</button>`}
   return h;
 }
 function pintaCal(){
@@ -681,14 +688,14 @@ function pintaCal(){
   const f=hoy(),cells=['L','M','X','J','V','S','D'].map(w=>`<div class="w">${w}</div>`);
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
     const t=S.e.some(e=>e.tipo==='Tarea'&&!e.hecha&&e.vence===k),a=S.e.some(e=>enDia(e,k));
-    const nv=nivelDia(k),ev=evDe(k).length;cells.push(`<button data-dia="${k}" style="${k===diaVer?'':tono(nv)}" class="${k.slice(0,7)!==mesVer?'out':''}${k===f?' hoy':''}${k===diaVer?' sel':''}">${d.getDate()}<span class="ds">${t?'<span class="dot r"></span>':''}${a?'<span class="dot"></span>':''}${ev?'<span class="dot e"></span>':''}${window.ENT?ENT.dots(k).map(c=>`<span class="dot ${c}"></span>`).join(''):''}</span></button>`)}
+    const nv=nivelDia(k),ev=evDe(k).length;cells.push(`<button data-dia="${k}" style="${k===diaVer?'':tono(nv)}" class="${k.slice(0,7)!==mesVer?'out':''}${k===f?' hoy':''}${k===diaVer?' sel':''}${festivo(k)?' fest':''}" ${festivo(k)?`title="${festivo(k)}"`:''}>${d.getDate()}<span class="ds">${t?'<span class="dot r"></span>':''}${a?'<span class="dot"></span>':''}${ev?'<span class="dot e"></span>':''}${window.ENT?ENT.dots(k).map(c=>`<span class="dot ${c}"></span>`).join(''):''}</span></button>`)}
   $('cal').innerHTML=cells.join('');
   $('calM').innerHTML=[['act','Actividad'],['dia','Cómo fue']].map(([k,l])=>`<button class="${calM===k?'on':''}" data-calm="${k}">${l}</button>`).join('');$('calLeg').innerHTML='menos '+[1,2,3,4,5].map(n=>`<i style="${tono(n)}"></i>`).join('')+' más';
   pintaDia();
 }
 // Vista de agenda del día: todo lo que tiene hora, ordenado, y debajo lo que no tiene hora
 function agenda(f,prog){
-  const it=[],sin=[],ev=f<hoy()?evTodos(f).filter(e=>evOk(f,e)):evDe(f);
+  const it=[],sin=[];if(festivo(f))sin.push({t:'Festivo: '+festivo(f),k:'ev',ic:'🎉',ok:true});const ev=f<hoy()?evTodos(f).filter(e=>evOk(f,e)):evDe(f);
   ev.forEach(e=>(e.ini?it:sin).push({h:e.ini||'',h2:e.fin||'',t:e.t,k:e.ent?'ent':'ev',ic:e.ent?'🧗':'🗓️',ok:evOk(f,e)}));
   const ses=((S.ent||{}).sesiones||[]).filter(x=>x.fecha===f&&(x.estado==='completa'||x.estado==='parcial'));
   ses.forEach(x=>{if(!ev.some(e=>e.ent))sin.push({t:x.diaNombre,k:'ent',ic:'🧗',ok:true})});
@@ -727,7 +734,7 @@ function entRow(e,conFecha){
 /* ---------- Yo ---------- */
 function pintaYo(){
   $('perT').textContent=S.cfg.nombre||'Perfil';
-  $('habL').innerHTML=(S.hab||[]).map(h=>`<div class="li"><div class="tx">${esc(h.t)}<small>${h.dias&&h.dias.length?h.dias.map(x=>['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][x]).join(', '):'Cada día'}</small></div><button class="rep" data-habx="${h.id}" aria-label="Quitar">✕</button></div>`).join('')+`<div class="add"><input type="text" id="habT" placeholder="Nuevo hábito (batido, estirar…)"><button data-habn="1">+</button></div><div class="chips" style="padding:0 14px 10px"><span class="hint" style="align-self:center">Solo:</span>${[1,2,3,4,5,6,0].map(x=>`<button class="chip" data-habd="${x}">${'DLMXJVS'[x]}</button>`).join('')}</div><p class="hint" style="padding:0 14px 10px">Sin días marcados = cada día.</p>`;if(document.activeElement!==$('nombre'))$('nombre').value=S.cfg.nombre||'';
+  $('habL').innerHTML=(S.hab||[]).map(h=>`<div class="li"><div class="tx">${esc(h.t)}<small>${h.n?`💭 Interiorizar ${h.n} días desde el ${parse(h.desde).getDate()}/${parse(h.desde).getMonth()+1}`:h.dias&&h.dias.length?h.dias.map(x=>['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][x]).join(', '):'Cada día'}</small></div><button class="rep" data-habx="${h.id}" aria-label="Quitar">✕</button></div>`).join('')+`<div class="add"><input type="text" id="habT" placeholder="Nuevo hábito (batido, estirar…)"><button data-habn="1">+</button></div><div class="chips" style="padding:0 14px 10px"><span class="hint" style="align-self:center">Solo:</span>${[1,2,3,4,5,6,0].map(x=>`<button class="chip" data-habd="${x}">${'DLMXJVS'[x]}</button>`).join('')}</div><p class="hint" style="padding:0 14px 10px">Sin días marcados = cada día.</p><div class="sub">💭 Interiorizar algo (30 días seguidos)</div><div class="list"><div class="add"><input type="text" id="intT" placeholder="Frase que quieres meterte en la cabeza"><button data-intn="1">+</button></div></div><p class="hint" style="padding:0 14px 10px">Te sale cada día en Hoy durante 30 días. Léela, repítela y márcala. Si fallas un día, la racha vuelve a cero.</p>`;if(document.activeElement!==$('nombre'))$('nombre').value=S.cfg.nombre||'';
   [...$('pSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.pv===pv));$('pDatos').hidden=pv!=='datos';$('pListas').hidden=pv!=='listas';$('pDinero').hidden=pv!=='dinero';$('pCalc').hidden=pv!=='calc';if(pv==='calc'&&window.CALC)CALC.pinta();if(pv==='dinero'&&window.DIN)DIN.pinta();
   if(pv==='datos')pintaDash();
   $('seg').innerHTML=LISTAS.map(([n,em])=>`<button class="${n===lista?'on':''}" data-lista="${n}">${em} ${n} <span class="hint">${S.e.filter(e=>e.tipo===n&&!e.hecha).length}</span></button>`).join('');
@@ -955,6 +962,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button,[data-edit],[data-yo]');if(!b||b.closest('#ban'))return;const d=b.dataset;
   if(d.tab){tab(d.tab);return}
   if(d.evok){const [id,f]=d.evok.split('|'),x=dia(f);x.evOk=x.evOk||{};if(x.evOk[id])delete x.evOk[id];else x.evOk[id]=true;save();refresh();return}
+  if(d.intn){const t=$('intT').value.trim();if(!t)return;(S.hab=S.hab||[]).push({id:uid(),t,n:30,desde:hoy()});save();pintaYo();pintaHoy();flash('💭 30 días empezando hoy');return}
   if(d.hab){const f=hoy(),x=dia(f);x.hab=x.hab||{};if(x.hab[d.hab])delete x.hab[d.hab];else{x.hab[d.hab]=true;flash('✓ Hecho')}save();pintaHoy();return}
   if(d.habx){S.hab=(S.hab||[]).filter(h=>h.id!==d.habx);save();pintaYo();pintaHoy();return}
   if(d.habn){const t=$('habT').value.trim();if(!t)return;S.hab=S.hab||[];S.hab.push({id:Date.now().toString(36),t,dias:[...document.querySelectorAll('[data-habd].on')].map(b=>+b.dataset.habd)});save();pintaYo();pintaHoy();return}
