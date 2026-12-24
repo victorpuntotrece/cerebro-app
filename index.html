@@ -249,6 +249,19 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
 
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 4px}.semana button{background:var(--glass);border:.5px solid light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08));border-radius:16px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;color:var(--ink);min-height:62px}.semana small{font-size:11px;color:var(--mut)}.semana b{font-size:17px;font-weight:600}.semana .hoy{background:var(--ink)!important;color:light-dark(#fff,#000)}.semana .hoy small{color:inherit;opacity:.7}.semana .ds{display:flex;gap:2px;min-height:6px}
 .heroT{padding:5vh 6px 16px}
+/* cabecera: texto a la izquierda y, a la derecha, el rincón del cachorro */
+#heroT{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px 0 14px 6px}
+.heroL{flex:1;min-width:0}#heroT h1{margin:0;overflow-wrap:anywhere}#heroT #saludo .hS{font-size:14px;margin-top:4px}
+#perroM{margin:4px 0 0;font-size:12px;line-height:16px;min-height:16px;color:var(--mut);opacity:1}#perroM[hidden]{display:none}
+.perroZ{margin-top:8px;padding:0 16px;border-radius:999px;background:var(--ink);color:light-dark(#fff,#000);font-size:15px;font-weight:600}
+.perro{all:unset;box-sizing:border-box;position:relative;flex:none;width:128px;height:84px;padding:0 8px 8px;border-radius:22px;background:var(--glass);border:.5px solid light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08));cursor:pointer;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
+.perro img{position:relative;display:block;height:var(--alto,68px);width:auto;max-width:none;transform-origin:50% 100%;animation:respira 3.6s ease-in-out infinite;pointer-events:none;-webkit-user-select:none;user-select:none}
+.perro::before{content:"";position:absolute;left:16%;right:16%;bottom:4px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,25,10,.3),transparent)}
+.perro[data-pose=dormido]{--alto:52px}.perro[data-pose=dormido] img{animation-duration:5.5s}.perro[data-pose=malo]{--alto:54px}.perro[data-pose=comiendo]{--alto:58px}
+.perro img.sale{animation:sale .35s ease-out,respira 3.6s ease-in-out .35s infinite}
+@keyframes respira{50%{transform:scale(1.006,1.018)}}@keyframes sale{from{opacity:.2;transform:scale(.97)}}
+@media(prefers-reduced-motion:reduce){.perro img,.perro img.sale{animation:none}}
+.perro:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:16px}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.tiles div{background:var(--glass);border:.5px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08));border-radius:22px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.05)}.tiles b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em}.tiles small{color:var(--mut);font-size:13px}
 .dch{padding:16px 16px 12px}.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.dh b{font-size:16px}.dh .hint{font-size:12px;margin:0}
@@ -335,7 +348,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
 <main>
 <section id="vHoy">
   <div class="row hoyTop"><span id="hoyTxt" class="hint"></span><span id="tiempo" class="tiempo hint" hidden></span><span id="saveTxt" class="hint"></span><span style="flex:1"></span><button class="av" id="av" data-tab="P" aria-label="Perfil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
-  <div class="heroT" id="heroT"><h1 id="saludo">Hola</h1></div>
+  <div class="heroT" id="heroT"><div class="heroL"><h1 id="saludo">Hola</h1><p id="perroM" aria-live="polite"></p><button id="perroZ" class="perroZ" hidden>🌙 Acostarlo</button></div><button id="perro" class="perro" aria-label="Tu cachorro"><img id="perroI" src="perro/bien.webp" alt=""></button></div>
   <div class="cajaW"><textarea id="caja" rows="1" placeholder="Apunta o busca…"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="hint" id="micMsg" hidden></p>
   <div id="extra" hidden>
     <div class="chips" id="detect"></div><div class="chips" id="tipos"></div>
@@ -395,7 +408,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 40 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 41 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -584,7 +597,7 @@ function pintaHoy(){
   const h=new Date().getHours(),f=hoy(),out=[];
   $('hoyTxt').textContent=largo(f).replace(/^./,c=>c.toUpperCase());
   pintaTiempo();
-  $('saludo').innerHTML=heroTxt();pintaAv();
+  $('saludo').innerHTML=heroTxt();if(window.PERRO)PERRO.pinta();pintaAv();
   const rut=pendiente()[0];
   if(rut&&!(S.cfg.ob&&S.cfg.ob.on&&rut.k!=='rev')){
     const btn=rut.k==='rev'?`<button class="p" data-a="rev">Hacer la revisión</button>`:`<button class="p" data-flow="${rut.k}">Empezar</button>`;
@@ -1133,5 +1146,6 @@ setInterval(()=>{if(!$('vHoy').hidden&&document.activeElement!==$('caja'))pintaH
 <script src="dinero.js"></script>
 <script src="calc.js"></script>
 <script src="sync.js"></script>
+<script src="perro.js"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})});let rl=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=true;if(document.activeElement&&document.activeElement.id==='caja'&&document.activeElement.value)return;location.reload()})}</script>
 </body></html>
