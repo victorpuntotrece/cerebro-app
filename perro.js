@@ -1,4 +1,5 @@
-/* Cachorro de la portada (tamagotchi).
+/* 13, el cachorro de la portada (tamagotchi). Sus avisos: bloque «13» de scripts/avisos.mjs en cerebro-datos.
+   Para quitarlo: este archivo, la carpeta perro/, el bloque #heroT de index.html, la lista de sw.js y ese bloque de avisos.
    S.perro = {nac, com, dia, n, noche, hora, tarde, ok}
    - Entrar en la app es darle de comer (una comida por hora como mucho).
    - De 21:00 a 5:00 hay que acostarlo. Si no, o si es pasada la medianoche, al día siguiente está malo.
