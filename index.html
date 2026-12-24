@@ -385,7 +385,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 30 · 21 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 31 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -419,6 +419,7 @@ const EMO={'Evento':'🗓️','Nota':'📝','Tarea':'✅','Aprendizaje':'💡','
 const LISTAS=[['Quiero hacer','✨','Cosas que te gustaría hacer. No son tareas: sin fecha ni prisa.'],['Me encanta','❤️','Para repetirlas más. Marca cuándo lo haces.'],['Me fascina','🤩','Lo que te despierta curiosidad.'],['No soporto','😤','Identificadas para esquivarlas.'],['Me altera','🌩️','Lo que te quita la calma y qué haces al respecto.']];
 const VAL={Fatal:'😫',Mal:'😕',Regular:'😐',Bien:'🙂',Genial:'😄','Hecho polvo':'🪫',Baja:'😴',Normal:'🙂',Buena:'⚡','De puta madre':'🚀',Sobrevivido:'🫠','Piloto automático':'🤖',Tranquilo:'😌','Bien aprovechado':'💪',Memorable:'🌟',Hundido:'😞',Bajo:'😕','Tranquila, disfrutada':'☕','Con prisas':'🏃','Sí, bastante':'💧',Poco:'🥤',Nada:'🏜️','Aquí, en lo que hago':'🎯','En otra parte':'💭','En el móvil':'📱'};
 const lab=v=>(VAL[v]?VAL[v]+'  ':'')+v;
+const ACOSTAR=['Antes de las 23','23 a 24','0 a 1','Más tarde'],ANTES=['Móvil o vídeos','Tele o serie','Leer','Nada, directo'],CABEZA=['Tranquila','Activa'];
 const SUENO=['Fatal','Mal','Regular','Bien','Genial'],ENERGIA=['Hecho polvo','Baja','Normal','Buena','De puta madre'];
 const TDIA=['Sobrevivido','Piloto automático','Tranquilo','Bien aprovechado','Memorable'];
 const ANIMO=['Hundido','Bajo','Normal','Bien','Genial'],MANANA=['Tranquila, disfrutada','Normal','Con prisas'];
@@ -525,7 +526,17 @@ function heroTxt(){
   if(pend)return `<span class="hK">Hoy</span>${pend} ${pend===1?'tarea pendiente':'tareas pendientes'}<span class="hS">y nada más con hora</span>`;
   const ap=S.e.filter(e=>e.tipo==='Aprendizaje');
   if(ap.length){const x=ap[(+f.replace(/-/g,''))%ap.length];return `<span class="hK">💡 Para recordar</span><span class="hA">${esc(x.texto)}</span>`}
-  return `<span class="hK">Día libre</span>Nada con hora hoy ni mañana`;
+  return `<span class="hK">Día libre</span>Nada con hora. Aprovéchalo o te lo comerá el móvil`;
+}
+// Qué te estropea el sueño: media de sueño por causa, últimos 30 días
+function causaSueno(){
+  const ds=Array.from({length:30},(_,i)=>S.d[addD(hoy(),-i)]).filter(D=>D&&D.sueno&&(D.antes||D.acostar||D.cabeza));
+  if(ds.length<3)return '<p class="hint">Cuando lleves unos días contestando a qué hora te acuestas y qué haces antes, aquí te diré qué te jode el sueño.</p>';
+  const m=(k,v)=>{const x=ds.filter(D=>D[k]===v);return x.length?{v,n:x.length,m:x.reduce((a,D)=>a+SUENO.indexOf(D.sueno)+1,0)/x.length}:null};
+  const L=[...ANTES.map(v=>m('antes',v)),...ACOSTAR.map(v=>m('acostar',v)),...CABEZA.map(v=>m('cabeza','Activa'===v?v:v))].filter(Boolean).filter(x=>x.n>=2).sort((a,b)=>a.m-b.m);
+  if(L.length<2)return '';
+  const peor=L[0],mejor=L[L.length-1];
+  return `<p style="margin:6px 0 0">Duermes peor con <b>${esc(peor.v.toLowerCase())}</b> (${peor.m.toFixed(1)}/5) y mejor con <b>${esc(mejor.v.toLowerCase())}</b> (${mejor.m.toFixed(1)}/5).</p>`;
 }
 function nueva(tp,texto,extra={}){const e={id:uid(),tipo:tp,texto,tags:tagsDe(texto),creado:new Date().toISOString(),fecha:hoy(),...extra};S.e.push(e);return e}
 function guardar(){
@@ -582,7 +593,7 @@ function pintaHoy(){
   if(entHoy)filas.push(`<div class="li"><span class="ck" style="border:0;display:flex;align-items:center;justify-content:center">🧗</span><div class="tx">${esc(tc.nombre)}<small>${evEnt?evH(evEnt)+' · ':''}Entreno · ${tc.sem} de ${tc.obj} esta semana</small></div><button class="rep" data-tab="E">Ir</button></div>`);
   plan.slice(0,Math.max(6,anc.length)).forEach(e=>filas.push(tareaRow(e,'h')));
   S.e.filter(e=>e.tipo==='Tarea'&&e.hecha&&e.hechaEn===f).forEach(e=>hechoF.push(`<div class="li hecha"><button class="ck done" data-undo="${e.id}" aria-label="Deshacer"></button><div class="tx">${esc(e.texto)}<small>Tarea</small></div></div>`));
-  out.push(filas.length?`<div class="list">${filas.join('')}</div>`:`<p class="hint">${hechoF.length?'Todo hecho por hoy. 👏':'Nada programado para hoy. 🙌'}</p>`);
+  out.push(filas.length?`<div class="list">${filas.join('')}</div>`:`<p class="hint">${hechoF.length?'Todo hecho. Hoy sí, cabrón. 👏':'Nada programado para hoy. 🙌'}</p>`);
   if(hechoF.length)out.push(`<details class="hechoHoy"><summary>✓ Hecho hoy · ${hechoF.length}</summary><div class="list">${hechoF.join('')}</div></details>`);
   { const m=addD(f,1),wM=parse(m).getDay(),evM=evDe(m),entM=tc&&!(tc.hecho&&false)&&(evM.some(e=>e.ent)||tc.wd===wM)&&!entHoy;
     const tM=pend.filter(e=>e.vence===m).sort((a,b)=>(b.prio==='alta')-(a.prio==='alta')||(a.hora||'99').localeCompare(b.hora||'99'));
@@ -749,15 +760,18 @@ const lineaT=e=>`<div class="card"><div class="k">${e.hora?'🕐 '+e.hora:'Sin h
 let F=null;
 const FLOWS={
   am:()=>[
-    {k:'sueno',q:'😴 ¿Qué tal has dormido?',ops:SUENO},
+    {k:'acostar',q:'🛏️ ¿A qué hora te acostaste?',ops:ACOSTAR},
+    {k:'antes',q:'📱 ¿Qué hiciste justo antes?',ops:ANTES},
+    {k:'cabeza',q:'🧠 ¿Cómo tenías la cabeza?',ops:CABEZA},
+    {k:'sueno',q:'😴 ¿Y qué tal has dormido, al final?',ops:SUENO},
     {k:'energia',q:'⚡ ¿Y la energía?',ops:ENERGIA,end:'amHecho'}],
   mid:()=>[
-    {k:'manana',q:'☕ ¿Cómo va la mañana?',ops:MANANA},
-    {k:'mente',q:'🧭 ¿Dónde tienes la cabeza?',ops:['Aquí, en lo que hago','En otra parte','En el móvil'],end:'midHecho'}],
+    {k:'manana',q:'☕ ¿Cómo va la mañana? Sin mentir',ops:MANANA},
+    {k:'mente',q:'🧭 ¿Dónde tienes la cabeza ahora mismo?',ops:['Aquí, en lo que hago','En otra parte','En el móvil'],end:'midHecho'}],
   pm:()=>[
-    {k:'tipo',q:'🗓️ ¿Qué tal el día?',ops:TDIA},
+    {k:'tipo',q:'🗓️ ¿Qué tal el día? Resúmelo en un toque',ops:TDIA},
     {k:'animo',q:'💭 ¿Cómo estás ahora?',ops:ANIMO},
-    {k:'recordar',q:'📸 Algo de hoy que quieras recordar',type:'text',end:'pmHecho'}],
+    {k:'recordar',q:'📸 Algo de hoy que valga la pena recordar (o nada, también vale)',type:'text',end:'pmHecho'}],
   pmBreve:()=>FLOWS.pm()
 };
 function abrirFlow(n,i,fd){$('ban').classList.remove('on');F={n,f:fd||((n==='am'||n==='mid')?hoy():diaRut()),i};F.steps=FLOWS[n]();F.i=i;$('flow').hidden=false;pintaFlow()}
@@ -822,7 +836,7 @@ function abrirRev(){
   <h1>📊 Tu semana</h1>
   <div class="wk">${dias.map((f,i)=>`<div>${['L','M','X','J','V','S','D'][i]}<b>${parse(f).getDate()}</b><span style="font-size:20px">${ds[i].tipo?corto[ds[i].tipo]||'•':'<span class="no">—</span>'}</span></div>`).join('')}</div>
   <h2>🗓️ Tipo de día <span class="hint">${con} de 7 con dato</span></h2>${bars(cnt('tipo',TDIA))}
-  <h2>😴 Sueño <span class="hint">${conS} de 7 con dato</span></h2>${bars(cnt('sueno',SUENO))}
+  <h2>😴 Sueño <span class="hint">${conS} de 7 con dato</span></h2>${bars(cnt('sueno',SUENO))}${causaSueno()}
   <h2>☕ Mañanas tranquilas</h2><p><span class="big3">${manT}/${manR}</span> <span class="hint">de las registradas · ${7-manR} sin dato</span></p>
   <h2>✅ Tareas</h2><p><span class="big3">${hechas}</span> <span class="hint">hechas</span> &nbsp; <span class="big3">${venc}</span> <span class="hint">vencidas</span> &nbsp; <span class="big3">${posp}</span> <span class="hint">pospuestas</span></p>
   ${window.ENT?ENT.rev(ini,fin):''}
