@@ -231,7 +231,7 @@ function empezar(dia,libre){
   ses={id:bid(),fecha:A.hoy(),diaId:libre?null:dia.id,diaNombre:libre?'Sesión libre':dia.nombre,opcional:!!(dia&&dia.opcional)||!!libre,inicio:new Date().toISOString(),pausaMs:0,pausa:null,estado:'en curso',dur:durSel,plan:JSON.parse(JSON.stringify(ad.bl)),reg:{},idx:0,nota:''};
   e.sesiones.push(ses);A.save();idx=0;abrir();
 }
-function abrir(){ses=enCurso()||ses;if(!ses)return;idx=ses.idx||0;$('ent').hidden=false;document.body.style.overflow='hidden';render();clearInterval(tick);tick=setInterval(tic,1000)}
+function abrir(){ses=enCurso()||ses;if(!ses)return;idx=ses.idx||0;{const R=ses.reg||{},hz=b=>R[b.id]&&(R[b.id].hecho||R[b.id].saltado);if(ses.plan[idx]&&hz(ses.plan[idx])){const j=ses.plan.findIndex(b=>!hz(b));idx=j<0?ses.plan.length:j}}$('ent').hidden=false;document.body.style.overflow='hidden';render();clearInterval(tick);tick=setInterval(tic,1000)}
 function cerrarUI(){$('ent').hidden=true;document.body.style.overflow='';clearInterval(tick);clearInterval(interval);interval=null;rest=null;A.refresh()}
 const trans=()=>{if(!ses)return 0;const p=ses.pausa?Date.now()-new Date(ses.pausa):0;return (Date.now()-new Date(ses.inicio)-ses.pausaMs-p)/1000};
 function tic(){const c=$('eClock');if(c)c.textContent=fmt(trans());if(rest){const left=(rest.fin-Date.now())/1000;const r=$('eRest');if(left<=0){rest=null;beep(2);if(r)r.innerHTML='';render()}else if(r)r.innerHTML=`<div class="card hero" style="text-align:center"><div class="k">Descanso</div><p style="font-size:44px;font-weight:800">${fmt(left)}</p><div class="act" style="justify-content:center"><button data-ea="rest+">+30 s</button><button class="p" data-ea="restFin">Seguir</button></div></div>`}}
@@ -426,7 +426,7 @@ function accionFuera(a,btn){
 }
 
 /* ---------- Integración con calendario y revisión ---------- */
-window.ENT={toca:()=>{try{const f=fijos();if(!f.length)return null;const hoyS=E().sesiones.some(x=>x.fecha===A.hoy()&&x.estado!=='aplazada');const sem=hechas().filter(x=>x.fecha>=lunes(A.hoy())&&!x.opcional).length;return{nombre:siguiente().nombre,wd:siguiente().wd,hecho:hoyS,sem,obj:f.length}}catch(x){return null}},
+window.ENT={toca:()=>{try{const f=fijos();if(!f.length)return null;const hoyS=E().sesiones.some(x=>x.fecha===A.hoy()&&x.estado!=='aplazada'&&x.estado!=='en curso');const sem=hechas().filter(x=>x.fecha>=lunes(A.hoy())&&!x.opcional).length;return{nombre:siguiente().nombre,wd:siguiente().wd,hecho:hoyS,sem,obj:f.length}}catch(x){return null}},
   pinta,
   enCurso:()=>!!(A.S.ent&&enCurso()),
   dots:f=>A.S.ent?A.S.ent.sesiones.filter(s=>s.fecha===f&&s.estado!=='en curso').map(s=>dotCls(s.estado)):[],
