@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copiar el widget</title>
+<style>:root{color-scheme:light dark}body{font:17px/1.45 -apple-system,system-ui,sans-serif;max-width:34em;margin:0 auto;padding:32px 20px}button{font:600 19px -apple-system,system-ui,sans-serif;width:100%;padding:18px;border:0;border-radius:16px;background:#5b2ee0;color:#fff}button:disabled{opacity:.5}</style></head>
+<body><h1>Widget de Cerebro</h1>
+<p>Copia el script y pégalo en Scriptable (botón +). Aquí no hay datos tuyos ni claves.</p>
+<button id="b" disabled>Cargando…</button>
+<p id="m" role="status"></p>
+<script>
+const b=document.getElementById('b'),m=document.getElementById('m');let t='';
+fetch('cerebro-widget.js',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>{t=x;b.disabled=false;b.textContent='Copiar el script'}).catch(()=>{b.textContent='No se ha podido cargar. Recarga la página.'});
+b.onclick=()=>navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiado ✓';m.textContent='Ahora abre Scriptable, toca + y pega.'}).catch(()=>{m.innerHTML='Safari no ha dejado copiar. <a href="cerebro-widget.js">Abre el script</a> y cópialo a mano.'});
+</script></body></html>
