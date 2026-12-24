@@ -255,12 +255,11 @@ body.escribiendo .heroT{display:none}body.escribiendo .cajaW{margin-top:8px}
 #perroM{margin:4px 0 0;font-size:12px;line-height:16px;min-height:16px;color:var(--mut);opacity:1}#perroM[hidden]{display:none}
 .perroZ{margin-top:8px;padding:0 16px;border-radius:999px;background:var(--ink);color:light-dark(#fff,#000);font-size:15px;font-weight:600}
 .perro{all:unset;box-sizing:border-box;position:relative;flex:none;width:128px;height:84px;padding:0 8px 8px;border-radius:22px;background:var(--glass);border:.5px solid light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08));cursor:pointer;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
-.perro img{position:relative;display:block;height:var(--alto,68px);width:auto;max-width:none;transform-origin:50% 100%;animation:respira 3.6s ease-in-out infinite;pointer-events:none;-webkit-user-select:none;user-select:none}
+.perro img{position:relative;display:block;height:var(--alto,69px);width:auto;max-width:none;pointer-events:none;-webkit-user-select:none;user-select:none}
 .perro::before{content:"";position:absolute;left:16%;right:16%;bottom:4px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,25,10,.3),transparent)}
-.perro[data-pose=dormido]{--alto:52px}.perro[data-pose=dormido] img{animation-duration:5.5s}.perro[data-pose=malo]{--alto:54px}.perro[data-pose=comiendo]{--alto:58px}
-.perro img.sale{animation:sale .35s ease-out,respira 3.6s ease-in-out .35s infinite}
-@keyframes respira{50%{transform:scale(1.006,1.018)}}@keyframes sale{from{opacity:.2;transform:scale(.97)}}
-@media(prefers-reduced-motion:reduce){.perro img,.perro img.sale{animation:none}}
+.perro[data-pose=contento]{--alto:71px}.perro[data-pose=dormido]{--alto:53.3px}.perro[data-pose=malo]{--alto:55px}.perro[data-pose=comiendo]{--alto:59px}
+.perro img.sale{animation:sale .25s ease-out}@keyframes sale{from{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.perro img.sale{animation:none}}
 .perro:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:16px}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.tiles div{background:var(--glass);border:.5px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08));border-radius:22px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.05)}.tiles b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em}.tiles small{color:var(--mut);font-size:13px}
@@ -408,7 +407,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 41 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 42 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>

@@ -14,9 +14,11 @@ const malo=()=>{const p=P(),ayer=addD(nocheDe(),-1);if(p.nac>ayer)return false;
   const bien=(p.noche===ayer||p.noche===nocheDe())&&!(p.tarde===ayer);return !bien&&(p.ok!==nocheDe())};
 const comidas=()=>P().dia===hoy()?P().n||0:0;
 let pose='',extra=null,tm=0,tt=0;
-['bien','contento','comiendo','malo','dormido'].forEach(x=>{new Image().src=`perro/${x}.webp`});
+// Con «reducir movimiento» activado en el iPhone se queda en foto fija
+const quieto=matchMedia('(prefers-reduced-motion:reduce)'),foto=x=>`perro/${x}${quieto.matches?'':'-a'}.webp`;
+['bien','contento','comiendo','malo','dormido'].forEach(x=>{new Image().src=foto(x)});
 
-function pon(x){if(x===pose)return;pose=x;const i=$('perroI');$('perro').dataset.pose=x;i.src=`perro/${x}.webp`;i.classList.remove('sale');void i.offsetWidth;i.classList.add('sale')}
+function pon(x){if(x===pose)return;pose=x;const i=$('perroI');$('perro').dataset.pose=x;i.src=foto(x);i.classList.remove('sale');void i.offsetWidth;i.classList.add('sale')}
 function dice(t,ms=6000){extra=t;clearTimeout(tt);tt=setTimeout(()=>{extra=null;pinta()},ms);pinta()}
 function estado(){
   if(dormido())return 'Dormido. Tú también deberías.';
