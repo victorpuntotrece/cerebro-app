@@ -395,7 +395,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 39 · 24 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 40 · 24 dic</p>
 </section>
 </main>
 <div id="flow" hidden><div class="fl"><div class="fbar"><span id="fProg"></span></div><div class="row" style="justify-content:space-between"><button id="fBack">‹ Atrás</button><button id="fClose">Cerrar</button></div><div id="fBody"></div></div></div>
@@ -430,7 +430,7 @@ const LISTAS=[['Quiero hacer','✨','Cosas que te gustaría hacer. No son tareas
 const VAL={Fatal:'😫',Mal:'😕',Regular:'😐',Bien:'🙂',Genial:'😄','Hecho polvo':'🪫',Baja:'😴',Normal:'🙂',Buena:'⚡','De puta madre':'🚀',Sobrevivido:'🫠','Piloto automático':'🤖',Tranquilo:'😌','Bien aprovechado':'💪',Memorable:'🌟',Hundido:'😞',Bajo:'😕','Tranquila, disfrutada':'☕','Con prisas':'🏃','Sí, bastante':'💧',Poco:'🥤',Nada:'🏜️','Aquí, en lo que hago':'🎯','En otra parte':'💭','En el móvil':'📱'};
 const lab=v=>(VAL[v]?VAL[v]+'  ':'')+v;
 const ACOSTAR=['Antes de las 23','23 a 24','0 a 1','Más tarde'],ANTES=['Móvil o vídeos','Tele o serie','Leer','Nada, directo'],CABEZA=['Tranquila','Algo activa','Activa'];
-const PQ_MAL=['🧠 Mente activa','💭 Muchos sueños','🔁 Me desperté varias veces','⏰ Pocas horas','🌡️ Calor o frío','🔊 Ruido','🍝 Cena pesada','😰 Estrés o preocupación','📱 Pantalla hasta tarde','🤷 Ni idea'],PQ_BIEN=['😴 Caí redondo','🛌 Del tirón','⏰ Horas de sobra','📵 Sin móvil antes','🏋️ Cansado de entrenar','😌 Cabeza tranquila','📖 Leí antes','🤷 Ni idea'];
+const PQ_MAL=['🍝 Cené mucho','📱 Móvil hasta tarde','💻 Trabajando hasta tarde','🌙 Me acosté tarde sin más','🍷 Alcohol','🥵 Calor','🥶 Frío','🔊 Ruido','😰 Estrés o preocupación','🤷 Ni idea','✏️ Otra cosa'],PQ_BIEN=['🌙 Me acosté pronto','📵 Sin móvil antes','📖 Leí antes','🏋️ Entrené','🥗 Cené ligero','😌 Cabeza tranquila','🤷 Ni idea','✏️ Otra cosa'];
 const SUENO=['Fatal','Mal','Regular','Bien','Genial'],ENERGIA=['Hecho polvo','Baja','Normal','Buena','De puta madre'];
 const TDIA=['Sobrevivido','Piloto automático','Tranquilo','Bien aprovechado','Memorable'];
 const ANIMO=['Hundido','Bajo','Normal','Bien','Genial'],MANANA=['Tranquila, disfrutada','Normal','Con prisas'];
@@ -794,7 +794,7 @@ const FLOWS={
     {k:'antes',q:'📱 ¿Qué hiciste justo antes?',ops:ANTES},
     {k:'cabeza',q:'🧠 ¿Cómo tenías la cabeza?',ops:CABEZA},
     {k:'sueno',q:'😴 ¿Y qué tal has dormido, al final?',ops:SUENO},
-    {k:'porque',q:'🤔 ¿Por qué crees? A intuición, una',opsF:D=>SUENO.indexOf(D.sueno)>=3?PQ_BIEN:PQ_MAL},
+    {k:'porque',q:'🤔 ¿Qué crees que lo ha causado? Una',opsF:D=>SUENO.indexOf(D.sueno)>=3?PQ_BIEN:PQ_MAL},
     {k:'energia',q:'⚡ ¿Y la energía?',ops:ENERGIA,end:'amHecho'}],
   mid:()=>[
     {k:'manana',q:'☕ ¿Cómo va la mañana? Sin mentir',ops:MANANA},
@@ -843,7 +843,8 @@ function responder(v,fromInput){
   if(fromInput)v=$('fIn').value.trim();
   if(v&&/^(nada|no|ninguno|nop)\.?$/i.test(v))v=null;
   if(v){
-    if(st.k==='reflex')D.reflex={q:st.q,a:v};else D[st.k]=v;
+    if(st.k==='reflex')D.reflex={q:st.q,a:v};else if(st.k==='porqueOtro')D.porque='✏️ '+v;else D[st.k]=v;
+    if(st.k==='porque'&&v==='✏️ Otra cosa'&&!F.steps.some(x=>x.k==='porqueOtro'))F.steps.splice(F.i+1,0,{k:'porqueOtro',q:'✏️ ¿Qué fue? Dos palabras',type:'text'});
     if(st.k==='preparar'){const m=addD(F.f,1),old=S.e.find(e=>e.rutina==='prep'+F.f);if(old)old.texto='🎒 '+v;else nueva('Tarea','🎒 '+v,{vence:F.f,hecha:false,rutina:'prep'+F.f,prio:'alta'})}
     if(st.k==='recordar'){const old=S.e.find(e=>e.rutina==='recordar'+F.f);if(old)old.texto=v;else nueva('Momento',v,{fecha:F.f,rutina:'recordar'+F.f})}
     save();
