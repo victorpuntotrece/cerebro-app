@@ -231,15 +231,17 @@ function empezar(dia,libre){
   ses={id:bid(),fecha:A.hoy(),diaId:libre?null:dia.id,diaNombre:libre?'Sesión libre':dia.nombre,opcional:!!(dia&&dia.opcional)||!!libre,inicio:new Date().toISOString(),pausaMs:0,pausa:null,estado:'en curso',dur:durSel,plan:JSON.parse(JSON.stringify(ad.bl)),reg:{},idx:0,nota:''};
   e.sesiones.push(ses);A.save();idx=0;abrir();
 }
-function abrir(){ses=enCurso()||ses;if(!ses)return;idx=ses.idx||0;{const R=ses.reg||{},hz=b=>R[b.id]&&(R[b.id].hecho||R[b.id].saltado);if(ses.plan[idx]&&hz(ses.plan[idx])){const j=ses.plan.findIndex(b=>!hz(b));idx=j<0?ses.plan.length:j}}$('ent').hidden=false;document.body.style.overflow='hidden';render();clearInterval(tick);tick=setInterval(tic,1000)}
-function cerrarUI(){$('ent').hidden=true;document.body.style.overflow='';clearInterval(tick);clearInterval(interval);interval=null;rest=null;A.refresh()}
+function abrir(){ses=enCurso()||ses;if(!ses)return;idx=ses.idx||0;{const R=ses.reg||{},hz=b=>R[b.id]&&(R[b.id].hecho||R[b.id].saltado);if(ses.plan[idx]&&hz(ses.plan[idx])){const j=ses.plan.findIndex(b=>!hz(b));idx=j<0?ses.plan.length:j}Object.values(R).forEach(r=>{delete r._st})}$('ent').hidden=false;document.body.style.overflow='hidden';render();clearInterval(tick);tick=setInterval(tic,1000)}
+function cerrarUI(){$('ent').hidden=true;document.body.style.overflow='';clearInterval(tick);clearInterval(interval);interval=null;rest=null;ses=null;A.refresh()}
 const trans=()=>{if(!ses)return 0;const p=ses.pausa?Date.now()-new Date(ses.pausa):0;return (Date.now()-new Date(ses.inicio)-ses.pausaMs-p)/1000};
 function tic(){const c=$('eClock');if(c)c.textContent=fmt(trans());if(rest){const left=(rest.fin-Date.now())/1000;const r=$('eRest');if(left<=0){rest=null;beep(2);if(r)r.innerHTML='';render()}else if(r)r.innerHTML=`<div class="card hero" style="text-align:center"><div class="k">Descanso</div><p style="font-size:44px;font-weight:800">${fmt(left)}</p><div class="act" style="justify-content:center"><button data-ea="rest+">+30 s</button><button class="p" data-ea="restFin">Seguir</button></div></div>`}}
 let actx=null;
 function beep(n=1){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.3;o.start(t);o.stop(t+.18)}}catch(x){}try{navigator.vibrate&&navigator.vibrate(300)}catch(x){}}
 const reg=p=>ses.reg[p.id]||(ses.reg[p.id]={});
 const ok=r=>!!r&&!r.saltado&&Object.keys(r).some(k=>k[0]!=='_'&&k!=='nSeries');
-const guarda=()=>{ses.idx=idx;A.save()};
+// una sincronización puede cambiar el estado entero con el entreno abierto: volver a colgar de él la sesión en pantalla
+const ancla=()=>{const l=E().sesiones,i=l.findIndex(s=>s.id===ses.id);if(i<0)l.push(ses);else l[i]=ses};
+const guarda=()=>{ses.idx=idx;ancla();A.save()};
 function lastOf(p){const pv=previos(p,1)[0];return pv?pv.r:null}
 function render(){
   const p=ses.plan[idx];if(!p){finForm();return}
@@ -316,6 +318,7 @@ function finForm(){
   <div class="act"><button data-ea="prev">‹ Volver a ejercicios</button></div>`;
 }
 function cerrarSesion(){
+  ancla();
   const c=ses.cierre=ses.cierre||{};['molestias','trabajar'].forEach(k=>{const el=$('cf_'+k);if(!el)return;const v=el.value.trim();if(v)c[k]=v;else delete c[k]});if($('cf_nota'))ses.nota=$('cf_nota').value.trim();
   Object.values(ses.reg).forEach(r=>{delete r._reps;delete r._peso;delete r._rir;delete r._st});
   const princ=ses.plan.filter(p=>p.prio===1),hechos=princ.filter(p=>ok(ses.reg[p.id])).length;
