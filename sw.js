@@ -10,7 +10,9 @@ self.addEventListener('fetch',e=>{
 });
 self.addEventListener('push',e=>{
   let d={};try{d=e.data.json()}catch(x){d={title:'Cerebro',body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'Cerebro',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.k||'cerebro',data:{k:d.k}}));
+  // Los avisos de rutina o de 13 no se amontonan: cada uno nuevo quita los anteriores. Los recordatorios de eventos (k 'ev:…') se quedan.
+  const limpia=self.registration.getNotifications().then(ns=>ns.forEach(n=>{const k=(n.data||{}).k||'';if(!k.startsWith('ev:')||k===d.k)n.close()})).catch(()=>{});
+  e.waitUntil(limpia.then(()=>self.registration.showNotification(d.title||'Cerebro',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.k||'cerebro',data:{k:d.k}})));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();

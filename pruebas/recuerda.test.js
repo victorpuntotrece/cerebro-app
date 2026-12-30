@@ -25,6 +25,7 @@ const T=[
  ['semanal con aviso y hora cambiada',P({id:'a',t:'x',dias:[2],ini:'19:00',av:['1h'],mod:{'2027-04-13':{ini:'12:00'}}},'2027-04-13','10:30'),'1h!'],
  ['id antiguo da la fecha de creación',P({id:'my9ztm2vhaizg',t:'x',f:'2027-01-20',ini:'11:00'},'2026-12-30','11:00'),''],
  ['próximo',proximo(ev(),'2026-12-30','11:00').at,'2027-03-14 09:00'],
+ ['futuros',RECUERDA.futuros({ev:[ev({rec:{'30d:2027-04-13':{ok:'x'}}})]},'2027-01-01','10:00').map(p=>p.k.split(':')[0]+' '+p.at+' '+p.n).join(),'7d 2027-04-06 09:00 7,1d 2027-04-12 20:00 1,1h 2027-04-13 09:45 0'],
  ['falta',falta({n:0,e:{ini:'11:45'}},'10:40'),'Falta 1 h 5 min'],
 ];
 let mal=0;for(const [n,a,b] of T)try{assert.equal(a,b)}catch(x){mal++;console.log('✗ '+n+': '+a+' (esperaba '+b+')')}

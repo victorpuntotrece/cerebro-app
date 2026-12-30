@@ -367,6 +367,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
 <div id="ban" role="status"><div class="ic" id="banI">🧠</div><div class="bt"><small><span>Segundo cerebro</span><span>ahora</span></small><b id="banT"></b><span id="banM"></span></div><button class="x" id="banX" aria-label="Cerrar aviso">✕</button></div>
 <main>
 <section id="vHoy">
+  <div class="card" id="pushMal" role="alert" hidden><div class="k">🔕 No te llegan las notificaciones</div><p>El iPhone las ha desactivado. Hasta que las actives, los recordatorios solo salen al abrir la app.</p><div class="act"><button class="p" data-a="push">Activar otra vez</button></div></div>
   <div class="row hoyTop"><span id="hoyTxt" class="hint"></span><span id="tiempo" class="tiempo hint" hidden></span><span id="saveTxt" class="hint"></span><span style="flex:1"></span><button class="av" id="av" data-tab="P" aria-label="Perfil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
   <div class="heroT" id="heroT"><div class="heroL"><h1 id="saludo">Hola</h1><p id="perroM" aria-live="polite"></p><button id="perroZ" class="perroZ" hidden>🌙 Acostarlo</button></div><button id="perro" class="perro" aria-label="13, tu cachorro"><img id="perroI" alt=""><canvas id="casa" aria-hidden="true"></canvas></button></div>
   <div class="cajaW"><textarea id="caja" rows="1" placeholder="Apunta o busca…"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="hint" id="micMsg" hidden></p>
@@ -892,14 +893,27 @@ const FLOWS={
 function abrirFlow(n,i,fd){$('ban').classList.remove('on');F={n,f:fd||((n==='am'||n==='mid')?hoy():diaRut()),i};F.steps=FLOWS[n]();F.i=i;$('flow').hidden=false;pintaFlow()}
 function cerrarFlow(){$('flow').hidden=true;$('fClose').hidden=false;F=null;refresh()}
 const VAPID='BEeIYuZKu0Kczm3flb336_S93iKFwF-AcWhnHDlAyfWDi-gxAG9U1zkAz4aghlTpLue36gpY0vMT53cRww5mLG0';
+const claveVapid=()=>Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-VAPID.length%4)%4)),c=>c.charCodeAt(0));
 async function activarPush(){
   const m=t=>{$('footMsg').textContent=t;flash(t)};
   if(!('serviceWorker' in navigator)||!('PushManager' in window)){m('Ábrela desde el icono de la pantalla de inicio para activar las notificaciones.');return}
   const perm=await Notification.requestPermission();if(perm!=='granted'){m('Sin permiso. Actívalo en Ajustes › Notificaciones › Cerebro.');return}
   const reg=await navigator.serviceWorker.ready;
-  const k=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-VAPID.length%4)%4)),c=>c.charCodeAt(0));
-  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:claveVapid()});$('pushMal').hidden=true;
   S.push={sub:sub.toJSON(),en:new Date().toISOString()};save();pintaYo();m('🔔 Notificaciones activadas');
+}
+// El iPhone puede dar de baja las notificaciones sin avisar: se comprueba al abrir, se intenta renovar y, si no se puede, se dice
+async function revisaPush(){
+  if(!(S.push&&S.push.sub)||!('serviceWorker' in navigator)||!('PushManager' in window)||!navigator.onLine)return;
+  let ok=false;
+  try{const reg=await navigator.serviceWorker.ready;
+    if(Notification.permission==='granted'){
+      let s=await reg.pushManager.getSubscription();
+      if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:claveVapid()});
+      if(s.endpoint!==S.push.sub.endpoint){S.push={sub:s.toJSON(),en:new Date().toISOString()};save()}
+      ok=true}
+  }catch(x){}
+  $('pushMal').hidden=ok;
 }
 function forzar(){
   if(!(S.cfg.ob&&S.cfg.ob.on))return false;
@@ -1055,6 +1069,7 @@ function recResponde(q){
   e.rec=Object.fromEntries(Object.entries(e.rec||{}).filter(([k])=>k.slice(-10)>=hoy()));
   const t=new Date().toISOString();e.rec[p.k]=q==='luego'?{luego:addD(hoy(),1)}:{ok:t};if(q==='gest')e.gest=t;
   save();if(window.SYNC)SYNC.sync();recPinta();refresh();
+  if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(ns=>ns.forEach(n=>{if(((n.data||{}).k||'').startsWith('ev:'+e.id+':'))n.close()})).catch(()=>{});
   const x=RECUERDA.proximo(e,hoy(),nowHM());flash(q==='luego'?'⏰ Mañana te lo recuerdo':x?'🔔 Siguiente aviso: '+recTxt(x.at):'👍 Leído');
 }
 // Constancia en la ficha del evento
@@ -1236,14 +1251,14 @@ $('mic').addEventListener('click',()=>{
   try{rec.start()}catch(x){msg('No se pudo usar el micrófono.')}
 });
 $('caja').addEventListener('focus',()=>{if(forzar())$('caja').blur()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){recPinta();setTimeout(forzar,300)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){recPinta();revisaPush();setTimeout(forzar,300)}});
 setTimeout(forzar,500);
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.setfd&&t.value){const e=byId(t.dataset.setfd);e.vence=t.value;fEdit=null;save();refresh();flash('📅 '+largo(t.value))}});
 $('stX').addEventListener('click',cerrarSt);
 document.querySelector('.stTap').addEventListener('click',ev=>{const i=ev.target.closest('[data-st]');if(!i||!ST)return;ST.i=Math.max(0,Math.min(ST.sl.length-1,ST.i+(+i.dataset.st)));pintaSt()});
 $('nombre').addEventListener('change',()=>{S.cfg.nombre=$('nombre').value.trim()||undefined;save();pintaYo();pintaHoy()});
 if(mem)$('saveTxt').textContent='⚠️ este navegador no guarda';
-pintaHoy();recPinta();
+pintaHoy();recPinta();revisaPush();
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',m=>{if(m.data==='recordatorio')recPinta()});
 setTimeout(()=>aviso(false),900);
 setInterval(()=>{if(!$('vHoy').hidden&&document.activeElement!==$('caja'))pintaHoy();aviso(false)},60000);

@@ -32,6 +32,14 @@ function pendientes(S,hoy,ahora){
     }}
   return R.sort((x,y)=>x.n-y.n||(x.e.ini||'')<(y.e.ini||'')?-1:1);
 }
+// Todos los avisos que quedan por llegar, para dejarlos programados en el propio iPhone (widget)
+function futuros(S,hoy,ahora){
+  const R=[],add=(e,fe)=>{if((((S.d||{})[fe]||{}).evOk||{})[e.id])return;for(const p of pasos(e,fe))if(p.at>hoy+' '+ahora&&!((e.rec||{})[p.k]||{}).ok)R.push({e,fe,n:dif(fe,p.at.slice(0,10)),k:p.k,at:p.at})};
+  for(const e of (S.ev||[])){if(!avisos(e).length)continue;
+    if(e.f){if(e.f>=hoy&&cae(e,e.f))add(e,e.f)}
+    else for(let n=0;n<=37;n++){const fe=addD(hoy,n);if(cae(e,fe))add(e.mod&&e.mod[fe]?{...e,...e.mod[fe]}:e,fe)}}
+  return R.sort((a,b)=>a.at<b.at?-1:1);
+}
 // Próximo aviso de un evento de un solo día
 const proximo=(e,hoy,ahora)=>e.f?pasos(e,e.f).find(p=>p.at>hoy+' '+ahora)||null:null;
 function falta(p,ahora){
@@ -41,5 +49,5 @@ function falta(p,ahora){
   const m=mins(p.e.ini)-mins(ahora),H=Math.floor(m/60);
   return m<60?(m===1?'Falta 1 min':`Faltan ${m} min`):(H===1?'Falta 1 h':`Faltan ${H} h`)+(m%60?` ${m%60} min`:'');
 }
-globalThis.RECUERDA={pasos,avisos,pendientes,proximo,falta,addD};
+globalThis.RECUERDA={pasos,avisos,pendientes,futuros,proximo,falta,addD};
 })();
