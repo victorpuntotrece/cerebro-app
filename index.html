@@ -235,6 +235,15 @@ nav button{opacity:.55}nav button.on{background:light-dark(rgba(0,0,0,.05),rgba(
 #ban .ic{background:var(--blue)}
 .tag{color:var(--blue)}
 
+/* varias respuestas: icono y texto debajo */
+.mul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mul button{background:var(--glass);border:.5px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));border-radius:20px;min-height:92px;padding:10px 4px;font-size:14px;line-height:1.2;font-weight:500;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow-wrap:anywhere;hyphens:auto}
+.mul button i{font-style:normal;font-size:30px;line-height:1}
+.mul button.on{outline:2.5px solid var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--card))}
+.mulH{margin:-12px 0 14px}.mulT{font-size:15px;margin:20px 2px 8px;color:var(--mut)}
+.mulT+.mul+.mul{margin-top:8px}
+.mulS{position:sticky;bottom:0;background:linear-gradient(transparent,light-dark(#f5f5f7,#000) 45%);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:8px}.mulS .save{margin-top:0;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+
 /* caja protagonista */
 .hoyTop{align-items:center;gap:8px;margin-bottom:4px}.hoyTop .av{width:40px;height:40px}
 .heroT{padding:9vh 6px 18px}
@@ -437,7 +446,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 54 · 30 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 55 · 30 dic</p>
 </section>
 </main>
 <div id="intOv" hidden></div>
@@ -474,13 +483,22 @@ const TIPOS=['Nota','Tarea','Aprendizaje','Momento','Gracias','Quiero hacer','Me
 const CAP=['Nota','Tarea','Evento','Aprendizaje','Momento','Quiero hacer','Me encanta','Me fascina','No soporto','Me altera'];
 const EMO={'Evento':'🗓️','Nota':'📝','Tarea':'✅','Aprendizaje':'💡','Momento':'📸','Gracias':'🙏','Quiero hacer':'✨','Me encanta':'❤️','Me fascina':'🤩','No soporto':'😤','Me altera':'🌩️'};
 const LISTAS=[['Quiero hacer','✨','Cosas que te gustaría hacer. No son tareas: sin fecha ni prisa.'],['Me encanta','❤️','Para repetirlas más. Marca cuándo lo haces.'],['Me fascina','🤩','Lo que te despierta curiosidad.'],['No soporto','😤','Identificadas para esquivarlas.'],['Me altera','🌩️','Lo que te quita la calma y qué haces al respecto.']];
-const VAL={Fatal:'😫',Mal:'😕',Regular:'😐',Bien:'🙂',Genial:'😄','Hecho polvo':'🪫',Baja:'😴',Normal:'🙂',Buena:'⚡','De puta madre':'🚀',Sobrevivido:'🫠','Piloto automático':'🤖',Tranquilo:'😌','Bien aprovechado':'💪',Memorable:'🌟',Hundido:'😞',Bajo:'😕','Tranquila, disfrutada':'☕','Con prisas':'🏃','Sí, bastante':'💧',Poco:'🥤',Nada:'🏜️','Aquí, en lo que hago':'🎯','En otra parte':'💭','En el móvil':'📱'};
+const VAL={Fatal:'😫',Mal:'😕',Regular:'😐',Bien:'🙂',Genial:'😄','Hecho polvo':'🪫',Baja:'😴',Normal:'🙂',Buena:'⚡','De puta madre':'🚀',Sobrevivido:'🫠','Piloto automático':'🤖',Tranquilo:'😌','Bien aprovechado':'💪',Memorable:'🌟',Hundido:'😞',Bajo:'😕','Tranquila, disfrutada':'☕','Con prisas':'🏃','Con energía':'⚡','Con foco':'🎯',Cundiendo:'💪','De buen humor':'😄','Con ganas':'🔥','Con ilusión':'✨','En buena compañía':'🫂','Arrancando lento':'🐌','Con sueño':'🥱','A ratos':'🎢',Rutinaria:'🔁','Sin pilas':'🪫','Sin ganas':'😶','De bajón':'😞','Con agobio':'😵‍💫','Con nervios':'😰','De mala leche':'😤',Disperso:'🌀','Pegado al móvil':'📱','Un caos':'🌪️','Con el cuerpo mal':'🤒','Sí, bastante':'💧',Poco:'🥤',Nada:'🏜️','Aquí, en lo que hago':'🎯','En otra parte':'💭','En el móvil':'📱'};
 const lab=v=>(VAL[v]?VAL[v]+'  ':'')+v;
 const ACOSTAR=['Antes de las 23','23 a 24','0 a 1','Más tarde'],ANTES=['Móvil o vídeos','Tele o serie','Leer','Nada, directo'],CABEZA=['Tranquila','Algo activa','Activa'];
 const PQ_MAL=['🍝 Cené mucho','📱 Móvil hasta tarde','💻 Trabajando hasta tarde','🌙 Me acosté tarde sin más','🍷 Alcohol','🥵 Calor','🥶 Frío','🔊 Ruido','😰 Estrés o preocupación','🤷 Ni idea','✏️ Otra cosa'],PQ_BIEN=['🌙 Me acosté pronto','📵 Sin móvil antes','📖 Leí antes','🏋️ Entrené','🥗 Cené ligero','😌 Cabeza tranquila','🤷 Ni idea','✏️ Otra cosa'];
 const SUENO=['Fatal','Mal','Regular','Bien','Genial'],ENERGIA=['Hecho polvo','Baja','Normal','Buena','De puta madre'];
 const TDIA=['Sobrevivido','Piloto automático','Tranquilo','Bien aprovechado','Memorable'];
-const ANIMO=['Hundido','Bajo','Normal','Bien','Genial'],MANANA=['Tranquila, disfrutada','Normal','Con prisas'];
+const ANIMO=['Hundido','Bajo','Normal','Bien','Genial'],MANANA=[
+  ['A favor',['Tranquila, disfrutada','Con energía','Con foco','Cundiendo','De buen humor','Con ganas','Con ilusión','En buena compañía']],
+  ['Ni fu ni fa',['Normal','Arrancando lento','Con sueño','Con prisas','A ratos','Rutinaria']],
+  ['Cuesta arriba',['Sin pilas','Sin ganas','De bajón','Con agobio','Con nervios','De mala leche','Disperso','Pegado al móvil','Un caos','Con el cuerpo mal']]];
+// Preguntas de varias respuestas: se guardan como lista. Lo antiguo era un texto suelto y sigue valiendo.
+const OTRA='✏️ Otra cosa',NIIDEA='🤷 Ni idea';
+const varias=v=>Array.isArray(v)?v:v?[v]:[];
+const partes=o=>{const m=/^(\p{Extended_Pictographic}\S*)\s+(.+)$/u.exec(o);return m?[m[1],m[2]]:[VAL[o]||'•',o]};
+// Lo que ha escrito en «Otra cosa» vuelve a salir como opción: las 6 más recientes
+const propias=(k,si=()=>true)=>[...new Set(Object.keys(S.d).sort().reverse().filter(f=>si(S.d[f])).flatMap(f=>varias(S.d[f][k])).filter(o=>o.startsWith('✏️ ')&&o!==OTRA))].slice(0,6);
 const PREGS=['¿Qué has disfrutado hoy?','¿Qué has aprendido hoy?','¿Qué mejorarías de hoy?','¿Has estado presente o en piloto automático?','¿Qué estás posponiendo?'];
 const CFG0={am:{on:true,t:'07:30'},mid:{on:true,t:'11:00'},pm:{on:true,t:'21:30'},rev:{on:true,t:'18:00'},ob:{on:true},dinCifrado:false};
 
@@ -623,11 +641,11 @@ function heroTxt(){
 }
 // Qué te estropea el sueño: media de sueño por causa, últimos 30 días
 function causaSueno(){
-  const ds=Array.from({length:30},(_,i)=>S.d[addD(hoy(),-i)]).filter(D=>D&&D.sueno&&(D.antes||D.acostar||D.cabeza||D.porque));
+  const ds=Array.from({length:30},(_,i)=>S.d[addD(hoy(),-i)]).filter(D=>D&&D.sueno&&(D.antes||D.acostar||D.cabeza||varias(D.porque).length));
   if(ds.length<3)return '<p class="hint">Cuando lleves unos días contestando a qué hora te acuestas y qué haces antes, aquí te diré qué te jode el sueño.</p>';
   const m=(k,v)=>{const x=ds.filter(D=>D[k]===v);return x.length?{v,n:x.length,m:x.reduce((a,D)=>a+SUENO.indexOf(D.sueno)+1,0)/x.length}:null};
   const L=[...ANTES.map(v=>m('antes',v)),...ACOSTAR.map(v=>m('acostar',v)),...CABEZA.map(v=>m('cabeza',v))].filter(Boolean).filter(x=>x.n>=2).sort((a,b)=>a.m-b.m);
-  const pq={};ds.forEach(D=>{if(D.porque)pq[D.porque]=(pq[D.porque]||0)+1});const pqTop=Object.entries(pq).sort((a,b)=>b[1]-a[1])[0];
+  const pq={};ds.forEach(D=>varias(D.porque).filter(x=>x!==NIIDEA).forEach(x=>pq[x]=(pq[x]||0)+1));const pqTop=Object.entries(pq).sort((a,b)=>b[1]-a[1])[0];
   if(L.length<2)return pqTop?`<p style="margin:6px 0 0">Lo que más dices cuando valoras tu sueño: <b>${esc(pqTop[0])}</b> (${pqTop[1]} veces).</p>`:'';
   const peor=L[0],mejor=L[L.length-1];
   return `<p style="margin:6px 0 0">Duermes peor con <b>${esc(peor.v.toLowerCase())}</b> (${peor.m.toFixed(1)}/5) y mejor con <b>${esc(mejor.v.toLowerCase())}</b> (${mejor.m.toFixed(1)}/5).${pqTop?` Lo que más dices: <b>${esc(pqTop[0])}</b> (${pqTop[1]}).`:''}</p>`;
@@ -815,7 +833,7 @@ function pintaDia(){
   const f=diaVer,D=S.d[f]||{};
   $('diaTit').textContent=f===hoy()?'Hoy':largo(f).replace(/^./,c=>c.toUpperCase());
   const v=x=>x?`<b>${VAL[x]||''} ${esc(x)}</b>`:'<span class="no">sin dato</span>';
-  const ext=[['Ánimo',D.animo],['Levantado',D.levantado],['Mañana',D.manana],['Agua',D.agua],['Mente',D.mente],['A dormir',D.dormir],['Despertador',D.despertar]].filter(x=>x[1]).map(([l,x])=>l+': '+esc(x)).join(' · ');
+  const ext=[['Ánimo',D.animo],['Levantado',D.levantado],['Mañana',varias(D.manana).join(', ')],['Agua',D.agua],['Mente',D.mente],['A dormir',D.dormir],['Despertador',D.despertar]].filter(x=>x[1]).map(([l,x])=>l+': '+esc(x)).join(' · ');
   $('stats').innerHTML=[['Sueño',D.sueno],['Energía',D.energia],['Día',D.tipo]].map(([l,x])=>`<div><small>${l}</small>${v(x)}</div>`).join('')+`<p class="hint" style="grid-column:1/-1;margin:2px 0">${ext}${D.gracias?'<br>🙏 '+esc(D.gracias):''}${D.reflex?'<br>💭 '+esc(D.reflex.q)+' '+esc(D.reflex.a):''}</p>`;
   $('stats').insertAdjacentHTML('beforeend',f<=hoy()?`<div class="pills" style="grid-column:1/-1"><button data-flow="am" data-fd="${f}">✏️ Mañana</button><button data-flow="mid" data-fd="${f}">✏️ Media mañana</button><button data-flow="pm" data-fd="${f}">✏️ Noche</button>${f===hoy()||diff(hoy(),f)<=7?'<button data-a="rev">📊 Semana</button>':''}</div>`:'');
   const prog=S.e.filter(e=>e.tipo==='Tarea'&&e.vence===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
@@ -878,10 +896,10 @@ const FLOWS={
     {k:'antes',q:'📱 ¿Qué hiciste justo antes?',ops:ANTES},
     {k:'cabeza',q:'🧠 ¿Cómo tenías la cabeza?',ops:CABEZA},
     {k:'sueno',q:'😴 ¿Y qué tal has dormido, al final?',ops:SUENO},
-    {k:'porque',q:'🤔 ¿Qué crees que lo ha causado? Una',opsF:D=>SUENO.indexOf(D.sueno)>=3?PQ_BIEN:PQ_MAL},
+    {k:'porque',q:'🤔 ¿Qué crees que lo ha causado?',multi:D=>[['',SUENO.indexOf(D.sueno)>=3?PQ_BIEN:PQ_MAL]]},
     {k:'energia',q:'⚡ ¿Y la energía?',ops:ENERGIA,end:'amHecho'}],
   mid:()=>[
-    {k:'manana',q:'☕ ¿Cómo va la mañana? Sin mentir',ops:MANANA},
+    {k:'manana',q:'☕ ¿Cómo va la mañana? Sin mentir',multi:()=>[...MANANA,['',[OTRA]]]},
     {k:'mente',q:'🧭 ¿Dónde tienes la cabeza ahora mismo?',ops:['Aquí, en lo que hago','En otra parte','En el móvil'],end:'midHecho'}],
   pm:()=>[
     {k:'tipo',q:'🗓️ ¿Qué tal el día? Resúmelo en un toque',ops:TDIA},
@@ -928,27 +946,43 @@ function pintaFlow(){
   let b=`<div class="fq">${esc(st.q)}</div>`;
   const cur=st.k?(st.k==='reflex'?(D.reflex&&D.reflex.a)||'':D[st.k]):'';
   const ops=st.opsF?st.opsF(D):st.ops;
-  if(ops)b+=`<div class="big">${ops.map(o=>`<button data-fo="${esc(o)}" class="${cur===o?'on':''}">${esc(lab(o))}</button>`).join('')}</div><button class="skip" data-fa="skip">Saltar</button>`;
+  if(st.multi){const sel=varias(cur),gr=st.multi(D).map(([t,o])=>[t,[...o]]),ya=gr.flatMap(g=>g[1]),ult=gr[gr.length-1][1];
+    // Las suyas y lo ya marcado que no esté en la lista, justo antes de «Otra cosa»
+    ult.splice(ult.indexOf(OTRA),0,...[...new Set([...propiasDe(st.k,D),...sel])].filter(o=>!ya.includes(o)));
+    b+=`<p class="hint mulH">Marca todas las que quieras</p>`+gr.map(([t,o])=>`${t?`<h2 class="mulT">${t}</h2>`:''}<div class="mul">${o.map(x=>{const [e,l]=partes(x);return `<button data-fm="${esc(x)}" aria-pressed="${sel.includes(x)}" class="${sel.includes(x)?'on':''}"><i>${e}</i>${esc(l)}</button>`}).join('')}</div>`).join('')+`<div class="mulS"><button class="save" data-fa="multi">${sel.length?'Siguiente':'Saltar'}</button></div>`}
+  else if(ops)b+=`<div class="big">${ops.map(o=>`<button data-fo="${esc(o)}" class="${cur===o?'on':''}">${esc(lab(o))}</button>`).join('')}</div><button class="skip" data-fa="skip">Saltar</button>`;
   else if(st.type==='time')b+=`<input type="time" class="tm" id="fIn" value="${esc(cur||st.def||'')}"><button class="save" data-fa="next">Siguiente</button><button class="skip" data-fa="skip">Saltar</button>`;
   else if(st.type==='text')b+=`<textarea id="fIn" style="min-height:120px" placeholder="Escribe o dicta con el micro del teclado 🎙️">${esc(cur||'')}</textarea><button class="save" data-fa="next">Siguiente</button><button class="skip" data-fa="skip">Saltar</button>`;
   else b+=st.info()+`<button class="save" data-fa="${F.i===F.steps.length-1?'fin':'skip'}">${F.i===F.steps.length-1?'Hecho ✓':'Siguiente'}</button>`;
   $('fBody').innerHTML=b;
   if(st.end){D[st.end]=true;save()}
 }
+const propiasDe=(k,D)=>k==='porque'?propias(k,x=>SUENO.indexOf(x.sueno)>=3===SUENO.indexOf(D.sueno)>=3):propias(k);
+function marcar(o){
+  const k=F.steps[F.i].k,D=dia(F.f),y=scrollY,fl=$('flow').scrollTop;let v=varias(D[k]);
+  if(v.includes(o))v=v.filter(x=>x!==o);else v=o===NIIDEA?[o]:[...v.filter(x=>x!==NIIDEA),o];
+  D[k]=v;save();pintaFlow();$('flow').scrollTop=fl;scrollTo(0,y);
+}
+function finMulti(){
+  const k=F.steps[F.i].k,D=dia(F.f);F.steps=F.steps.filter(x=>x.otra!==k);
+  if(varias(D[k]).includes(OTRA))F.steps.splice(F.i+1,0,{k:k+'Otra',otra:k,q:'✏️ ¿Qué es? Dos palabras',type:'text'});
+  avanzar();
+}
 function responder(v,fromInput){
   const st=F.steps[F.i],D=dia(F.f);
   if(fromInput)v=$('fIn').value.trim();
   if(v&&/^(nada|no|ninguno|nop)\.?$/i.test(v))v=null;
   if(v){
-    if(st.k==='reflex')D.reflex={q:st.q,a:v};else if(st.k==='porqueOtro')D.porque='✏️ '+v;else D[st.k]=v;
-    if(st.k==='porque'&&v==='✏️ Otra cosa'&&!F.steps.some(x=>x.k==='porqueOtro'))F.steps.splice(F.i+1,0,{k:'porqueOtro',q:'✏️ ¿Qué fue? Dos palabras',type:'text'});
+    if(st.k==='reflex')D.reflex={q:st.q,a:v};else if(st.otra)D[st.otra]=[...new Set(varias(D[st.otra]).map(x=>x===OTRA?'✏️ '+v:x))];else D[st.k]=v;
+    // Si cambia de dormir bien a mal (o al revés), fuera los motivos que ya no pintan nada
+    if(st.k==='sueno'){const bien=SUENO.indexOf(v)>=3,si=bien?PQ_BIEN:PQ_MAL,no=bien?PQ_MAL:PQ_BIEN;if(varias(D.porque).length)D.porque=varias(D.porque).filter(x=>si.includes(x)||!no.includes(x))}
     if(st.k==='preparar'){const m=addD(F.f,1),old=S.e.find(e=>e.rutina==='prep'+F.f);if(old)old.texto='🎒 '+v;else nueva('Tarea','🎒 '+v,{vence:F.f,hecha:false,rutina:'prep'+F.f,prio:'alta'})}
     if(st.k==='recordar'){const old=S.e.find(e=>e.rutina==='recordar'+F.f);if(old)old.texto=v;else nueva('Momento',v,{fecha:F.f,rutina:'recordar'+F.f})}
     save();
   }
   avanzar();
 }
-function avanzar(){if(F.i<F.steps.length-1){F.i++;pintaFlow();scrollTo(0,0)}else{const am=F.n==='am';cerrarFlow();if(am&&!gracHoy())gracAbrir()}}
+function avanzar(){if(F.i<F.steps.length-1){F.i++;pintaFlow();$('flow').scrollTop=0;scrollTo(0,0)}else{const am=F.n==='am';cerrarFlow();if(am&&!gracHoy())gracAbrir()}}
 
 /* ---------- Revisión semanal ---------- */
 let revKey=null;
@@ -958,7 +992,8 @@ function abrirRev(){
   const ds=dias.map(f=>S.d[f]||{}),con=ds.filter(d=>d.tipo).length;
   const cnt=(k,ops)=>ops.map(o=>[o,ds.filter(d=>d[k]===o).length]);
   const bars=rows=>'<div class="bars">'+rows.map(([l,n])=>`<div><span>${esc(lab(l))}</span><i style="width:${n/7*60}%"></i>${n}</div>`).join('')+'</div>';
-  const conS=ds.filter(d=>d.sueno).length,manR=ds.filter(d=>d.manana).length,manT=ds.filter(d=>d.manana===MANANA[0]).length;
+  const conS=ds.filter(d=>d.sueno).length,manR=ds.filter(d=>varias(d.manana).length).length,manC={};ds.forEach(d=>varias(d.manana).forEach(x=>manC[x]=(manC[x]||0)+1));
+  const manTop=Object.entries(manC).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const inW=f=>f&&f>=ini&&f<=fin;
   const hechas=S.e.filter(e=>e.tipo==='Tarea'&&inW(e.hechaEn)).length,venc=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha&&e.vence&&e.vence<=fin).length,posp=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha&&e.pospuesta>0).length;
   const mem=S.e.filter(e=>['Nota','Aprendizaje','Momento'].includes(e.tipo)&&inW(e.fecha));
@@ -970,7 +1005,7 @@ function abrirRev(){
   <div class="wk">${dias.map((f,i)=>`<div>${['L','M','X','J','V','S','D'][i]}<b>${parse(f).getDate()}</b><span style="font-size:20px">${ds[i].tipo?corto[ds[i].tipo]||'•':'<span class="no">—</span>'}</span></div>`).join('')}</div>
   <h2>🗓️ Tipo de día <span class="hint">${con} de 7 con dato</span></h2>${bars(cnt('tipo',TDIA))}
   <h2>😴 Sueño <span class="hint">${conS} de 7 con dato</span></h2>${bars(cnt('sueno',SUENO))}${causaSueno()}
-  <h2>☕ Mañanas tranquilas</h2><p><span class="big3">${manT}/${manR}</span> <span class="hint">de las registradas · ${7-manR} sin dato</span></p>
+  <h2>☕ Tus mañanas <span class="hint">${manR} de 7 con dato</span></h2>${bars(manTop)}
   <h2>✅ Tareas</h2><p><span class="big3">${hechas}</span> <span class="hint">hechas</span> &nbsp; <span class="big3">${venc}</span> <span class="hint">vencidas</span> &nbsp; <span class="big3">${posp}</span> <span class="hint">pospuestas</span></p>
   ${window.ENT?ENT.rev(ini,fin):''}
   <h2>❤️ Cosas que te encantan y has hecho</h2>${gust.length?gust.map(e=>`<div class="card"><p>${esc(limpio(e.texto))}</p></div>`).join(''):'<p class="hint">Ninguna esta semana. ¿Alguna para la próxima?</p>'}
@@ -1143,6 +1178,8 @@ document.addEventListener('click',ev=>{
   if(d.tag){sel.has(d.tag)?sel.delete(d.tag):sel.add(d.tag);pintaCaja();return}
   if(d.a==='push'){activarPush();return}
   if(d.flow){abrirFlow(d.flow,0,d.fd||null);return}
+  if('fm' in d){marcar(d.fm);return}
+  if(d.fa==='multi'){finMulti();return}
   if('fo' in d){responder(d.fo);return}
   if(d.fa==='next'){responder(null,true);return}
   if(d.fa==='skip'){avanzar();return}
@@ -1218,7 +1255,7 @@ $('prev').addEventListener('click',()=>{diaVer=addD(diaVer,-1);mesVer=diaVer.sli
 $('next').addEventListener('click',()=>{diaVer=addD(diaVer,1);mesVer=diaVer.slice(0,7);editId=null;pintaCal()});
 const mesMas=n=>{const [y,m]=mesVer.split('-').map(Number);mesVer=ymd(new Date(y,m-1+n,1)).slice(0,7);pintaCal()};
 $('mPrev').addEventListener('click',()=>{if(calVista==='sem'){diaVer=addD(lunesDe(diaVer),-7);mesVer=diaVer.slice(0,7);pintaCal()}else mesMas(-1)});$('mNext').addEventListener('click',()=>{if(calVista==='sem'){diaVer=addD(lunesDe(diaVer),7);mesVer=diaVer.slice(0,7);pintaCal()}else mesMas(1)});
-$('fBack').addEventListener('click',()=>{if(F&&F.i>0){F.i--;pintaFlow()}});$('fClose').addEventListener('click',cerrarFlow);
+$('fBack').addEventListener('click',()=>{if(F&&F.i>0){F.i--;pintaFlow();$('flow').scrollTop=0}});$('fClose').addEventListener('click',cerrarFlow);
 $('exp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S,null,1));$('footMsg').textContent='Copiado. Pégamelo en el chat si quieres que lo revise.'}catch(x){$('footMsg').textContent='No se pudo copiar desde aquí.'}});
 let bConf=false;
 $('borrar').addEventListener('click',()=>{if(!bConf){bConf=true;$('borrar').textContent='¿Seguro? Toca otra vez';return}S={e:[],d:{},visto:{},rev:{},cfg:S.cfg};save();bConf=false;$('borrar').textContent='🗑️ Borrar todo';$('footMsg').textContent='Borrado.';refresh()});
