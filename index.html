@@ -432,7 +432,7 @@ input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-wid
   <h2>Datos</h2>
   <div class="foot"><button id="exp">📋 Copiar todo (JSON)</button><button id="borrar" class="danger">🗑️ Borrar todo</button></div>
   <div class="hint" id="footMsg"></div>
-  <p class="hint" style="text-align:center;margin-top:24px">Versión 53 · 29 dic</p>
+  <p class="hint" style="text-align:center;margin-top:24px">Versión 55 · 30 dic</p>
 </section>
 </main>
 <div id="intOv" hidden></div>
@@ -668,11 +668,11 @@ function pintaHoy(){
   const L=lunes(f),DL=['L','M','X','J','V','S','D'];
   out.push(`<div class="semWrap"><div id="semPrev" class="semPrev"></div><div class="semana">${[0,1,2,3,4,5,6].map(i=>{const k=addD(L,i),t=S.e.some(e=>e.tipo==='Tarea'&&!e.hecha&&e.vence===k),en=window.ENT?ENT.dots(k):[];return `<button data-hdia="${k}" class="${k===f?'hoy':''}"><small>${DL[i]}</small><b>${parse(k).getDate()}</b><span class="ds">${t?'<span class="dot r"></span>':''}${evDe(k).length?'<span class="dot e"></span>':''}${en.map(c=>`<span class="dot ${c}"></span>`).join('')}</span></button>`}).join('')}</div></div>`);
   out.push(gracFila());
-  // plan de hoy: vencidas + hoy (por hora) + olvidadas, y el entreno
+  // plan de hoy: vencidas + hoy (por hora) y el entreno. Las tareas sin fecha no salen aquí (viven en Tareas), salvo la que se elija para hoy en la sugerencia (e.paraHoy)
   const pend=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha);
-  const venc=pend.filter(e=>e.vence&&e.vence<f),deHoy=pend.filter(e=>e.vence===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99')),olv=pend.filter(e=>!e.vence&&diff(f,e.fecha)>=5);
-  const anc=pend.filter(e=>e.prio==='alta'&&(!e.vence||e.vence<=f)).sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9')||(a.hora||'99').localeCompare(b.hora||'99')),noA=x=>x.prio!=='alta';
-  const plan=[...anc,...venc.filter(noA),...deHoy.filter(noA),...olv.filter(noA).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,2)];
+  const venc=pend.filter(e=>e.vence&&e.vence<f),deHoy=pend.filter(e=>e.vence===f||eligeHoy(e,f)).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+  const anc=pend.filter(e=>e.prio==='alta'&&(e.vence?e.vence<=f:eligeHoy(e,f))).sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9')||(a.hora||'99').localeCompare(b.hora||'99')),noA=x=>x.prio!=='alta';
+  const plan=[...anc,...venc.filter(noA),...deHoy.filter(noA)];
   const tc=window.ENT&&ENT.toca();
   out.push(`<h2>Hoy <button class="hint" data-tab="T" style="min-height:30px">Todas (${pend.length}) ›</button></h2>`);
   const filas=[],hechoF=[],evH0=evDe(f),evEnt=evH0.find(e=>e.ent);
@@ -684,6 +684,9 @@ function pintaHoy(){
   S.e.filter(e=>e.tipo==='Tarea'&&e.hecha&&e.hechaEn===f).forEach(e=>hechoF.push(`<div class="li hecha"><button class="ck done" data-undo="${e.id}" aria-label="Deshacer"></button><div class="tx">${esc(e.texto)}<small>Tarea</small></div></div>`));
   out.push(filas.length?`<div class="list">${filas.join('')}</div>`:`<p class="hint">${hechoF.length?'Todo hecho. Hoy sí, cabrón. 👏':'Nada programado para hoy. 🙌'}</p>`);
   if(hechoF.length)out.push(`<details class="hechoHoy"><summary>✓ Hecho hoy · ${hechoF.length}</summary><div class="list">${hechoF.join('')}</div></details>`);
+  // libre = sin tareas, entreno ni eventos por delante; los hábitos y los eventos ya pasados no cuentan
+  const libre=!plan.length&&!entHoy&&!evH0.some(e=>!e.ent&&!evOk(f,e)&&(!e.ini||(e.fin&&e.fin>e.ini?e.fin:e.fin?'24:00':e.ini)>nowHM()));
+  if(libre)out.push(sugerencia(f,h));
   { const m=addD(f,1),wM=parse(m).getDay(),evM=evDe(m),entM=tc&&!(tc.hecho&&false)&&(evM.some(e=>e.ent)||tc.wd===wM)&&!entHoy;
     const tM=pend.filter(e=>e.vence===m).sort((a,b)=>(b.prio==='alta')-(a.prio==='alta')||(a.hora||'99').localeCompare(b.hora||'99'));
     const fm=[],evME=evM.find(e=>e.ent);evM.filter(e=>!(entM&&e.ent)).forEach(e=>fm.push(`<div class="li"><span class="ck" style="border:0;display:flex;align-items:center;justify-content:center">🗓️</span><div class="tx">${esc(e.t)}<small>${evH(e)}</small></div></div>`));
@@ -695,6 +698,15 @@ function pintaHoy(){
   const ins=inspiracion(f);if(ins)out.push(ins);
   if(!S.e.length)out.push(`<p class="hint">Escribe arriba lo primero que tengas en la cabeza.</p>`);
   $('hoy').innerHTML=out.join('');
+}
+// Recordatorio suave: solo con el día libre y a horas decentes, una tarea sin fecha cada vez
+const eligeHoy=(e,f)=>!e.vence&&e.paraHoy===f;
+function sugerencia(f,h){
+  if(S.visto['sug'+f]||h<8||h>=21)return '';
+  const sin=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha&&!e.vence);if(!sin.length)return '';
+  const dn=diff(f,'2026-01-01'),L=['alta',null,'baja'].flatMap(p=>{const g=sin.filter(e=>(e.prio||null)===p).sort((a,b)=>a.fecha.localeCompare(b.fecha)),i=g.length?dn%g.length:0;return [...g.slice(i),...g.slice(0,i)]});
+  const e=L[(S.visto['sugN'+f]||0)%L.length];
+  return `<div class="card" id="sugT" style="margin-top:12px"><div class="k">No tienes nada más para hoy. ¿Te quieres poner con esta?</div><p style="font-size:19px;font-weight:600">${esc(limpio(e.texto))}</p><div class="act"><button class="p" data-sugsi="${e.id}">Me pongo</button>${L.length>1?'<button data-a="sugOtra">Otra</button>':''}<button data-a="sugNo">Hoy no</button></div></div>`;
 }
 function diaMini(k){
   const ev=evDe(k),ts=S.e.filter(e=>e.tipo==='Tarea'&&!e.hecha&&e.vence===k).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
@@ -722,7 +734,7 @@ function tareaRow(e,corto){
   const f=hoy(),now=nowHM();let k=[];
   if(e.vence&&e.vence<f)k.push('<b>Vencida '+hace(e.vence)+'</b>');
   else{if(e.vence&&e.vence!==f)k.push(e.vence===addD(f,1)?'Mañana':largo(e.vence));if(e.vence===f&&!corto)k.push('Hoy');if(e.hora)k.push(e.vence===f&&e.hora<now?'<b>'+e.hora+' (ya pasó)</b>':e.hora)}
-  if(!e.vence&&diff(f,e.fecha)>=5)k.push('<b>Olvidada · apuntada '+hace(e.fecha)+'</b>');
+  if(!e.vence&&diff(f,e.fecha)>=5)k.push('Apuntada '+hace(e.fecha));
   if(e.pospuesta)k.push('pospuesta '+e.pospuesta+'×');
   if(corto==='h')return `<div class="li"><button class="ck" data-done="${e.id}" aria-label="Hecha"></button><div class="tx">${e.prio==='alta'?'📌 ':''}${esc(limpio(e.texto))}${(k=k.filter(x=>x!==e.hora)).length?`<small>${k.join(' · ').replace(/<\/?b>/g,'')}</small>`:''}</div>${e.hora&&e.vence===f?`<span class="hint">${e.hora}</span>`:''}${!e.vence?`<button class="rep" data-fe="${e.id}" aria-label="Poner fecha">📅</button>`:''}</div>${pickF(e)}`;
   return `<div class="card task"><button class="ck" data-done="${e.id}" aria-label="Hecha"></button><div class="bd">${k.length?`<div class="k">${k.join(' · ')}</div>`:''}<p>${esc(limpio(e.texto))}</p>${tagsH(e)}<div class="act">${e.vence?`<button data-pos="${e.id}">⏭️ Mañana</button>`:''}<button data-fe="${e.id}">📅 ${e.vence?'Cambiar fecha':'Poner fecha'}</button></div>${pickF(e)}</div><button class="pr ${e.prio||''}" data-pr="${e.id}" aria-label="Importancia">${e.prio==='alta'?'⭐':e.prio==='baja'?'Baja':'—'}</button></div>`;
@@ -1125,6 +1137,7 @@ document.addEventListener('click',ev=>{
   if(d.done){const e=byId(d.done);e.hecha=true;e.hechaEn=hoy();save();refresh();flash('🎉 Hecha');return}
   if(d.undo){const e=byId(d.undo);e.hecha=false;delete e.hechaEn;save();refresh();return}
   if(d.pr){const e=byId(d.pr);e.prio=e.prio==null?'alta':e.prio==='alta'?'baja':null;save();refresh();return}
+  if(d.sugsi){const e=byId(d.sugsi);e.paraHoy=hoy();save();refresh();flash('💪 Añadida a hoy');return}
   if(d.pos){const e=byId(d.pos);e.vence=addD(hoy(),1);e.pospuesta=(e.pospuesta||0)+1;save();refresh();flash('⏭️ Pasada a mañana');return}
   if(d.rep){const e=byId(d.rep);e.hechos=[...new Set([...(e.hechos||[]),hoy()])];e.ultima=hoy();save();refresh();flash('❤️ Apuntado: hoy lo has hecho');return}
   if(d.plan){const e=byId(d.plan);nueva('Tarea',limpio(e.texto),{vence:null,hecha:false,desde:e.id});save();refresh();flash('✅ Creada como tarea');return}
@@ -1146,6 +1159,8 @@ document.addEventListener('click',ev=>{
     case 'evNo':evForm=null;pintaDia();break;
     case 'evOk':{const t=$('evT').value.trim();if(!t){$('evT').focus();break}const x={id:uid(),t,ini:$('evI').value||null,fin:$('evF').value||null,ent:evForm.ent,av:evForm.av&&evForm.av.length?evForm.av:undefined,lugar:$('evL').value.trim()||undefined,nota:$('evN').value.trim()||undefined};if(evForm.dias.length){x.dias=evForm.dias;x.desde=diaVer}else x.f=diaVer;(S.ev=S.ev||[]).push(x);evForm=null;save();pintaCal();flash('🗓️ Evento guardado');break}
     case 'otra':S.visto['insN'+hoy()]=(S.visto['insN'+hoy()]||0)+1;save();pintaHoy();break;
+    case 'sugOtra':S.visto['sugN'+hoy()]=(S.visto['sugN'+hoy()]||0)+1;save();pintaHoy();break;
+    case 'sugNo':S.visto['sug'+hoy()]=1;save();pintaHoy();break;
     case 'insOk':S.visto['ins'+hoy()]=1;save();pintaHoy();break;
     case 'probar':aviso(true);break;
     case 'yoAdd':{const t=$('yoN').value.trim();if(t){nueva(lista,t);save();pintaYo()}break}
