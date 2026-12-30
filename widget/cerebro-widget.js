@@ -111,14 +111,13 @@ function loDeHoy() {
   }
   const pend = (S.e || []).filter(e => e.tipo === 'Tarea' && !e.hecha);
   const venc = e => e.vence && e.vence < hoy, alta = e => e.prio === 'alta';
-  const olvidadas = pend.filter(e => !e.vence && !alta(e) && e.fecha <= addD(hoy, -5)).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 2);
-  pend.filter(e => venc(e) || e.vence === hoy || (alta(e) && !e.vence))
+  const elegida = e => !e.vence && e.paraHoy === hoy; // las tareas sin fecha solo salen si se eligen para hoy en la app
+  pend.filter(e => venc(e) || e.vence === hoy || elegida(e))
     .sort((a, b) => alta(b) - alta(a) || (a.vence || '9').localeCompare(b.vence || '9'))
     .forEach(e => { const tarde = !!venc(e) || (e.vence === hoy && !!e.hora && e.hora < ahora);
-      pon({ ic: tarde ? '!' : alta(e) ? '★' : '○', h: tarde ? '' : e.vence === hoy && e.hora || '', t: limpia(e.texto), m: venc(e) ? 'vencida' : e.vence === hoy ? e.hora || 'hoy' : '', rojo: tarde }); });
+      pon({ ic: tarde ? '!' : alta(e) ? '★' : '○', h: tarde ? '' : e.vence === hoy && e.hora || '', t: limpia(e.texto), m: venc(e) ? 'vencida' : e.vence === hoy ? e.hora || 'hoy' : 'hoy', rojo: tarde }); });
   (S.hab || []).filter(h => (!h.n || (hoy >= h.desde && hoy <= addD(h.desde, h.n - 1))) && (!h.dias || !h.dias.length || h.dias.includes(w)))
     .forEach(h => { if (!(((S.d || {})[hoy] || {}).hab || {})[h.id]) sin.push({ ic: '○', h: '', t: h.t, m: 'hábito' }); });
-  olvidadas.forEach(e => sin.push({ ic: '○', h: '', t: limpia(e.texto), m: 'olvidada' }));
   const filas = [...con.sort((a, b) => a.h.localeCompare(b.h)), ...sin];
   return [...filas.filter(f => !f.pasado), ...filas.filter(f => f.pasado)];
 }
