@@ -7,6 +7,6 @@
 <p id="m" role="status"></p>
 <script>
 const b=document.getElementById('b'),m=document.getElementById('m');let t='';
-fetch('cerebro-widget.js',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>{t=x;b.disabled=false;b.textContent='Copiar el script'}).catch(()=>{b.textContent='No se ha podido cargar. Recarga la página.'});
+Promise.all(['../recuerda.js','cerebro-widget.js'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}))).then(x=>{t=x.join('\n');b.disabled=false;b.textContent='Copiar el script'}).catch(()=>{b.textContent='No se ha podido cargar. Recarga la página.'});
 b.onclick=()=>navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiado ✓';m.textContent='Ahora abre Scriptable, toca + y pega.'}).catch(()=>{m.innerHTML='Safari no ha dejado copiar. <a href="cerebro-widget.js">Abre el script</a> y cópialo a mano.'});
 </script></body></html>

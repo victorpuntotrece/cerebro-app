@@ -51,6 +51,27 @@ if (S) {
 }
 const fallo = !err ? '' : err === 'La clave no vale' ? 'Clave caducada' : err === 'Falta la clave' ? 'Falta la clave' : 'Sin conexión';
 
+// ---- recordatorios de eventos programados en el propio iPhone: suenan a su hora aunque no haya internet ----
+// RECUERDA viene de recuerda.js, que la página del widget pega delante de este script. iOS admite 64 programados por app.
+async function programa() {
+  const R = globalThis.RECUERDA; if (!R || !S) return;
+  const PRE = 'cerebro-ev:', L = R.futuros(S, hoy, ahora).slice(0, 40), ids = new Set(L.map(p => PRE + p.e.id + ':' + p.k));
+  const viejos = (await Notification.allPending()).map(n => n.identifier).filter(i => i && i.startsWith(PRE) && !ids.has(i));
+  if (viejos.length) await Notification.removePending(viejos);
+  for (const p of L) {
+    const n = new Notification(), [f, h] = p.at.split(' '), d = parse(f); d.setHours(+h.slice(0, 2), +h.slice(3));
+    n.identifier = PRE + p.e.id + ':' + p.k; n.threadIdentifier = 'cerebro-eventos'; n.sound = 'event';
+    n.title = '🔔 ' + R.falta(p, h) + ': ' + p.e.t;
+    n.body = DIAS[parse(p.fe).getDay()].toLowerCase() + ' ' + p.fe.slice(8) + '/' + p.fe.slice(5, 7) + (p.e.ini ? ' a las ' + p.e.ini : '') + (p.e.lugar ? ' · 📍 ' + p.e.lugar : '') + (p.e.nota ? ' · 📝 ' + p.e.nota : '');
+    n.setTriggerDate(d); await n.schedule();
+  }
+  return L.length;
+}
+try {
+  const n = await programa();
+  if (config.runsInApp && (n === undefined || !Keychain.contains('cerebro-prog'))) { if (n !== undefined) Keychain.set('cerebro-prog', 'si'); const a = new Alert(); a.title = n === undefined ? 'Sin recordatorios' : n + ' recordatorios programados'; a.message = n === undefined ? 'Copia el script otra vez desde la página del widget.' : 'Este iPhone te avisará a su hora aunque no haya internet.'; a.addAction('Vale'); await a.present(); }
+} catch (e) { if (config.runsInApp) { const a = new Alert(); a.title = 'No se han podido programar los recordatorios'; a.message = e.message; a.addAction('Vale'); await a.present(); } }
+
 // ---- una sola vez, dentro de Scriptable: ¿este iPhone abre Cerebro desde el widget? ----
 async function pruebaToque() {
   const a = new Alert(); a.title = 'Una prueba'; a.message = 'Voy a intentar abrir Cerebro. Pase lo que pase, vuelve luego a Scriptable.'; a.addAction('Probar');
